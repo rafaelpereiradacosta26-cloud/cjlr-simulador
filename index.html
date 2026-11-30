@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de receita</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: coluna de controles à esquerda, resultados à direita; empilha no celular */
+:root{--bg:#F5F3EE;--panel:#FFFFFF;--ink:#12263A;--muted:#5B6B7B;--line:#DDD6C8;--accent:#C8431B;--good:#1F7A4D;--bad:#B3261E;--c1:#12263A;--c2:#C8431B;--c3:#D9A441;--c4:#4F8A8B;--display:'Space Grotesk',Arial,sans-serif;--body:'Inter',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1A27;--panel:#162536;--ink:#EEF1F4;--muted:#9FB0C0;--line:#2A3E54;--accent:#F28B5E;--good:#5FD39A;--bad:#FF8F87;--c1:#7FA3C7;--c2:#F28B5E;--c3:#E3B75B;--c4:#7CC4C5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1A27;--panel:#162536;--ink:#EEF1F4;--muted:#9FB0C0;--line:#2A3E54;--accent:#F28B5E;--good:#5FD39A;--bad:#FF8F87;--c1:#7FA3C7;--c2:#F28B5E;--c3:#E3B75B;--c4:#7CC4C5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+h1{font-family:var(--display);font-size:32px;line-height:1.1;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 20px;max-width:70ch}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.presets button{font:600 14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:8px;cursor:pointer}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.presets button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.panel h2{font-family:var(--display);font-size:18px;margin:0 0 14px}
+.ctl{margin-bottom:16px}
+.ctl label{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:14px;margin-bottom:6px}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--accent)}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
+.hint{font-size:12px;color:var(--muted);margin-top:2px}
+.group{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.group:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tile .k{font-size:13px;color:var(--muted)}
+.tile .v{font-family:var(--display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.tile .s{font-size:13px;margin-top:2px;font-weight:600}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.bar{display:flex;height:36px;border-radius:8px;overflow:hidden;margin:8px 0 10px;background:var(--line)}
+.bar span{display:block;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-bottom:20px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--muted)}
+.scroll{overflow-x:auto}
+.cellp{color:var(--good);font-weight:600}.celln{color:var(--bad);font-weight:600}
+.note{font-size:13px;color:var(--muted);margin-top:12px;max-width:80ch}
+.sec{margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Simulador de receita do primeiro ano</h1>
+<p class="sub">Mexa nos números e veja receita, resultado e caixa final. Todos os valores são hipóteses para testar, não dados de mercado. O cenário Base reproduz o business plan.</p>
+
+<div class="presets" role="group" aria-label="Cenários prontos">
+<button type="button" data-p="cons" aria-pressed="false">Conservador</button>
+<button type="button" data-p="base" aria-pressed="true">Base</button>
+<button type="button" data-p="otim" aria-pressed="false">Otimista</button>
+</div>
+
+<div class="grid">
+<div class="panel" id="controls">
+<h2>Premissas</h2>
+<div class="group">
+<div class="ctl"><label for="planos">Planos de expansão vendidos <output id="o_planos"></output></label><input type="range" id="planos" min="0" max="12" step="1"></div>
+<div class="ctl"><label for="pPlano">Preço do plano (R$ mil) <output id="o_pPlano"></output></label><input type="range" id="pPlano" min="6" max="30" step="1"></div>
+</div>
+<div class="group">
+<div class="ctl"><label for="ret">Clientes em retainer <output id="o_ret"></output></label><input type="range" id="ret" min="0" max="10" step="1"></div>
+<div class="ctl"><label for="meses">Meses médios de retainer no ano <output id="o_meses"></output></label><input type="range" id="meses" min="0" max="12" step="0.25"></div>
+<div class="ctl"><label for="pRet">Retainer por mês (R$ mil) <output id="o_pRet"></output></label><input type="range" id="pRet" min="3" max="20" step="0.5"></div>
+</div>
+<div class="group">
+<div class="ctl"><label for="lojas">Lojas assinadas no ano <output id="o_lojas"></output></label><input type="range" id="lojas" min="0" max="24" step="1"></div>
+<div class="ctl"><label for="pLoja">Success fee por loja (R$ mil) <output id="o_pLoja"></output></label><input type="range" id="pLoja" min="5" max="40" step="1"></div>
+<div class="ctl"><label for="share">Parte do success fee que fica com você <output id="o_share"></output></label><input type="range" id="share" min="40" max="100" step="2.5"><div class="hint">Menos de 100% enquanto um corretor parceiro divide o fee, até o seu CRECI sair.</div></div>
+</div>
+<div class="group">
+<div class="ctl"><label for="nLeads">Marcas com captação de leads (opcional) <output id="o_nLeads"></output></label><input type="range" id="nLeads" min="0" max="8" step="1"><div class="hint">Coordenação por parceria; a mídia é paga pela marca ao parceiro e não entra na sua receita.</div></div>
+<div class="ctl"><label for="mLeads">Meses médios de captação no ano <output id="o_mLeads"></output></label><input type="range" id="mLeads" min="0" max="12" step="1"></div>
+<div class="ctl"><label for="pLeads">Coordenação por mês (R$ mil) <output id="o_pLeads"></output></label><input type="range" id="pLeads" min="1" max="10" step="0.5"></div>
+</div>
+<div class="group">
+<div class="ctl"><label for="imp">Imposto sobre a receita <output id="o_imp"></output></label><input type="range" id="imp" min="6" max="25" step="0.5"></div>
+<div class="ctl"><label for="fixo">Custo mensal da operação (R$ mil) <output id="o_fixo"></output></label><input type="range" id="fixo" min="5" max="30" step="0.5"><div class="hint">Sua retirada, contador, ferramentas, marketing e viagens.</div></div>
+<div class="ctl"><label for="socia">Retirada mensal da sócia (R$ mil) <output id="o_socia"></output></label><input type="range" id="socia" min="0" max="15" step="0.5"></div>
+<div class="ctl"><label for="msocia">Meses com a sócia retirando <output id="o_msocia"></output></label><input type="range" id="msocia" min="0" max="12" step="1"></div>
+<div class="ctl"><label for="setup">Implantação da empresa e CRECI (R$ mil) <output id="o_setup"></output></label><input type="range" id="setup" min="0" max="40" step="1"></div>
+<div class="ctl"><label for="caixa">Caixa inicial (R$ mil) <output id="o_caixa"></output></label><input type="range" id="caixa" min="0" max="300" step="5"></div>
+</div>
+</div>
+
+<div>
+<div class="tiles" aria-live="polite">
+<div class="tile"><div class="k">Receita do ano</div><div class="v" id="t_rec"></div><div class="s" id="t_rec_s"></div></div>
+<div class="tile"><div class="k">Resultado do ano</div><div class="v" id="t_res"></div><div class="s" id="t_res_s"></div></div>
+<div class="tile"><div class="k">Caixa no fim do ano</div><div class="v" id="t_cx"></div><div class="s" id="t_cx_s"></div></div>
+<div class="tile"><div class="k">Lojas para empatar</div><div class="v" id="t_be"></div><div class="s" id="t_be_s"></div></div>
+</div>
+
+<div class="panel">
+<h2>De onde vem a receita</h2>
+<div class="bar" id="bar" role="img" aria-label="Composição da receita"></div>
+<div class="legend" id="legend"></div>
+<div class="scroll"><table>
+<thead><tr><th>Linha</th><th>R$ mil</th><th>% da receita</th></tr></thead>
+<tbody id="tb"></tbody>
+</table></div>
+</div>
+
+<div class="panel sec">
+<h2>Caixa no fim do ano: preço por loja e número de lojas</h2>
+<div class="scroll"><table id="sens"></table></div>
+<p class="note">Cada célula usa as suas outras premissas. Valores em R$ mil; positivo e negativo aparecem também com sinal. O destaque marca a combinação atual mais próxima.</p>
+</div>
+<p class="note">Cálculo: receita = planos × preço + clientes em retainer × meses × mensalidade + lojas × fee × parte sua + marcas com captação × meses × coordenação. Resultado = receita − imposto − custo mensal × 12 − sócia × meses − implantação. Caixa final = caixa inicial + resultado. Não considera a data de cada entrada de caixa, então o caixa mínimo ao longo do ano pode ser menor que o final; confira no business plan.</p>
+</div>
+</div>
+</div>
+
+<script>
+var P={
+cons:{planos:3,pPlano:12,ret:2,meses:4.5,pRet:9,lojas:3,pLoja:15,share:70,nLeads:0,mLeads:0,pLeads:4,imp:16,fixo:13.5,socia:8,msocia:4,setup:15,caixa:100},
+base:{planos:5,pPlano:12,ret:4,meses:5.75,pRet:9,lojas:8,pLoja:15,share:77.5,nLeads:0,mLeads:0,pLeads:4,imp:16,fixo:13.5,socia:8,msocia:7,setup:15,caixa:100},
+otim:{planos:8,pPlano:12,ret:6,meses:7,pRet:9,lojas:14,pLoja:15,share:90,nLeads:3,mLeads:5,pLeads:4,imp:16,fixo:13.5,socia:8,msocia:9,setup:15,caixa:100}
+};
+var ids=Object.keys(P.base);
+var fmtN=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
+function f(v){return fmtN.format(Math.round(v*10)/10)}
+function money(v){return 'R$ '+fmtN.format(Math.round(v))+' mil'}
+var fmtOut={planos:function(v){return f(v)},pPlano:money,ret:f,meses:function(v){return f(v)+' meses'},pRet:money,lojas:f,pLoja:money,share:function(v){return f(v)+'%'},nLeads:f,mLeads:function(v){return f(v)+' meses'},pLeads:money,imp:function(v){return f(v)+'%'},fixo:money,socia:money,msocia:function(v){return f(v)+' meses'},setup:money,caixa:money};
+function val(){var o={};ids.forEach(function(i){o[i]=parseFloat(document.getElementById(i).value)});return o}
+function calc(o,lojas,fee){
+ lojas=lojas==null?o.lojas:lojas; fee=fee==null?o.pLoja:fee;
+ var plano=o.planos*o.pPlano, ret=o.ret*o.meses*o.pRet, suc=lojas*fee*o.share/100, lead=o.nLeads*o.mLeads*o.pLeads;
+ var rec=plano+ret+suc+lead, imp=rec*o.imp/100, custo=o.fixo*12+o.socia*o.msocia+o.setup;
+ var res=rec-imp-custo; return {plano:plano,ret:ret,suc:suc,lead:lead,rec:rec,imp:imp,custo:custo,res:res,cx:o.caixa+res};
+}
+function sign(v){return (v<0?'−':'')+fmtN.format(Math.abs(Math.round(v)))}
+function render(){
+ var o=val(); ids.forEach(function(i){document.getElementById('o_'+i).textContent=fmtOut[i](o[i])});
+ var r=calc(o);
+ document.getElementById('t_rec').textContent=money(r.rec);
+ document.getElementById('t_rec_s').textContent='≈ '+money(r.rec/12)+' por mês';
+ var tr=document.getElementById('t_res'); tr.textContent=(r.res<0?'−':'')+money(Math.abs(r.res)); tr.className='v '+(r.res>=0?'pos':'neg');
+ document.getElementById('t_res_s').textContent=r.res>=0?'Positivo depois de impostos e retiradas':'Negativo: consome caixa';
+ document.getElementById('t_res_s').className='s '+(r.res>=0?'pos':'neg');
+ var tc=document.getElementById('t_cx'); tc.textContent=(r.cx<0?'−':'')+money(Math.abs(r.cx)); tc.className='v '+(r.cx>=0?'pos':'neg');
+ document.getElementById('t_cx_s').textContent=r.cx>=0?'Sobra em relação ao caixa inicial: '+sign(r.res)+' mil':'Caixa insuficiente: faltam '+money(-r.cx);
+ document.getElementById('t_cx_s').className='s '+(r.cx>=0?'pos':'neg');
+ var perStore=o.pLoja*o.share/100*(1-o.imp/100), base=calc(o,0).res;
+ var be=perStore>0?Math.max(0,Math.ceil(-base/perStore)):NaN;
+ document.getElementById('t_be').textContent=isFinite(be)?String(be):'—';
+ document.getElementById('t_be_s').textContent=isFinite(be)?(be<=o.lojas?'Você está '+(o.lojas-be)+' acima do empate':'Faltam '+(be-o.lojas)+' lojas para empatar'):'';
+ document.getElementById('t_be_s').className='s '+(isFinite(be)&&be<=o.lojas?'pos':'neg');
+ var parts=[['Planos de expansão',r.plano,'var(--c1)'],['Retainers',r.ret,'var(--c2)'],['Success fee',r.suc,'var(--c3)'],['Captação de leads',r.lead,'var(--c4)']];
+ var bar=document.getElementById('bar'),lg=document.getElementById('legend'),tb=document.getElementById('tb');
+ bar.innerHTML='';lg.innerHTML='';tb.innerHTML='';
+ parts.forEach(function(p){
+  var pct=r.rec>0?p[1]/r.rec*100:0;
+  var s=document.createElement('span');s.style.width=pct+'%';s.style.background=p[2];s.title=p[0]+': '+Math.round(p[1])+' mil';bar.appendChild(s);
+  lg.insertAdjacentHTML('beforeend','<span><i style="background:'+p[2]+'"></i>'+p[0]+'</span>');
+  tb.insertAdjacentHTML('beforeend','<tr><td>'+p[0]+'</td><td>'+fmtN.format(Math.round(p[1]))+'</td><td>'+fmtN.format(Math.round(pct))+'%</td></tr>');
+ });
+ tb.insertAdjacentHTML('beforeend','<tr><td><b>Receita total</b></td><td><b>'+fmtN.format(Math.round(r.rec))+'</b></td><td>100%</td></tr>');
+ tb.insertAdjacentHTML('beforeend','<tr><td>Imposto</td><td>−'+fmtN.format(Math.round(r.imp))+'</td><td></td></tr>');
+ tb.insertAdjacentHTML('beforeend','<tr><td>Custos (operação, sócia, implantação)</td><td>−'+fmtN.format(Math.round(r.custo))+'</td><td></td></tr>');
+ tb.insertAdjacentHTML('beforeend','<tr><td><b>Resultado</b></td><td><b>'+sign(r.res)+'</b></td><td></td></tr>');
+ var fees=[10,15,20,25,30], ls=[3,6,8,12,16], h='<thead><tr><th>Lojas \\ fee (R$ mil)</th>';
+ fees.forEach(function(x){h+='<th>'+x+'</th>'});h+='</tr></thead><tbody>';
+ ls.forEach(function(n){h+='<tr><td>'+n+' lojas</td>';fees.forEach(function(x){var c=calc(o,n,x).cx;var hi=(n===closest(ls,o.lojas)&&x===closest(fees,o.pLoja));h+='<td class="'+(c>=0?'cellp':'celln')+'"'+(hi?' style="outline:2px solid var(--accent);outline-offset:-2px"':'')+'>'+(c>=0?'+':'')+sign(c)+'</td>'});h+='</tr>'});
+ document.getElementById('sens').innerHTML=h+'</tbody>';
+}
+function closest(a,v){var b=a[0];a.forEach(function(x){if(Math.abs(x-v)<Math.abs(b-v))b=x});return b}
+function setP(k){var p=P[k];ids.forEach(function(i){document.getElementById(i).value=p[i]});
+ document.querySelectorAll('.presets button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p')===k?'true':'false')});render()}
+ids.forEach(function(i){document.getElementById(i).addEventListener('input',function(){document.querySelectorAll('.presets button').forEach(function(b){b.setAttribute('aria-pressed','false')});render()})});
+document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){setP(b.getAttribute('data-p'))})});
+setP('base');
+</script>
+</body>
+</html>

@@ -57,7 +57,7 @@ th{font-weight:600;color:var(--muted)}
 .scroll{overflow-x:auto}
 .dre{font-size:13px}
 .dre th,.dre td{padding:6px 8px}
-.dre td:first-child,.dre th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;min-width:210px}
+.dre td:first-child,.dre th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;min-width:170px;white-space:normal}
 .dre tr.t td{font-weight:700}
 .dre tr.sub td:first-child{padding-left:22px;color:var(--muted)}
 .dre tr.sec td{background:var(--soft);font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
@@ -138,11 +138,6 @@ th{font-weight:600;color:var(--muted)}
 <p class="note">O caixa começa no valor inicial, cai com os custos dos primeiros meses e só sobe quando os pagamentos entram, nos prazos das formas de pagamento. O ponto mais baixo é o que mostra se o dinheiro dura até as receitas chegarem.</p>
 </div>
 
-<div class="panel sec">
-<h2>DRE da operação, mês a mês (R$ mil)</h2>
-<div class="scroll"><table class="dre" id="dre"></table></div>
-<p class="note">DRE simplificada em regime de caixa: cada receita entra no mês em que é recebida, conforme as formas de pagamento, e cada despesa no mês em que é paga. O pró-labore aparece como despesa a partir do mês de início escolhido. Como a empresa é home office no primeiro ano, não há linha de aluguel, a menos que você preencha o campo de escritório.</p>
-</div>
 
 <div class="panel sec">
 <h2>De onde vem a receita</h2>
@@ -154,6 +149,12 @@ th{font-weight:600;color:var(--muted)}
 </table></div>
 </div>
 </div>
+</div>
+
+<div class="panel sec" id="drep">
+<h2>DRE da operação, mês a mês (R$ mil)</h2>
+<div class="scroll"><table class="dre" id="dre"></table></div>
+<p class="note">DRE simplificada em regime de caixa: cada receita entra no mês em que é recebida, conforme as formas de pagamento, e cada despesa no mês em que é paga. O pró-labore aparece como despesa a partir do mês de início escolhido. Como a empresa é home office no primeiro ano, não há linha de aluguel, a menos que você preencha o campo de escritório.</p>
 </div>
 </div>
 

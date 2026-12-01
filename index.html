@@ -28,10 +28,18 @@ input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .group{border-top:1px solid var(--line);padding-top:14px;margin-top:10px}
 .group:first-of-type{border-top:0;padding-top:0;margin-top:0}
 .group h3{font-family:var(--display);font-size:15px;margin:0 0 10px}
-.sched{width:100%;font-size:13px}
+.sched{width:100%;font-size:14px}
+.calp{margin-bottom:24px}
+.sched th{white-space:normal;vertical-align:bottom}
+.sched.v th:first-child,.sched.v td:first-child{min-width:0;width:44px}
+.sched.v input{max-width:none}
+.calp h2{margin-bottom:6px}
+.sched td:last-child,.sched th:last-child{font-weight:700}
+.ctl select{font:600 14px var(--body);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 8px;max-width:210px}
+.pay{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:13px;margin:4px 0 10px}
 .sched th,.sched td{padding:4px 3px;text-align:center}
 .sched th:first-child,.sched td:first-child{text-align:left;white-space:normal;min-width:84px}
-.sched input{width:38px;font:600 13px var(--body);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:5px 2px;text-align:center}
+.sched input{width:100%;min-width:34px;max-width:56px;font:600 13px var(--body);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:5px 2px;text-align:center}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .tile .k{font-size:13px;color:var(--muted)}
@@ -66,6 +74,12 @@ th{font-weight:600;color:var(--muted)}
 
 <p class="note" style="margin:0 0 16px">Seus números ficam salvos automaticamente neste navegador.</p>
 
+<div class="panel calp" id="cal">
+<h2>Calendário de vendas (por mês)</h2>
+<div class="hint" style="margin:0 0 10px">Quantas vendas fecham em cada mês. Retainer: começa no mês indicado e é cobrado até dezembro. Quando cada venda vira dinheiro depende das formas de pagamento.</div>
+<div class="scroll"><table class="sched" id="sched"></table></div>
+</div>
+
 <div class="grid">
 <div class="panel" id="controls">
 <h2>Premissas</h2>
@@ -77,9 +91,12 @@ th{font-weight:600;color:var(--muted)}
 <div class="hint">Menos de 100% enquanto um corretor parceiro divide o fee, até o CRECI sair.</div>
 </div>
 
-<div class="group"><h3>Calendário de vendas (por mês)</h3>
-<div class="scroll"><table class="sched" id="sched"></table></div>
-<div class="hint">Plano: recebido no mês da venda. Retainer: começa no mês indicado e é cobrado até dezembro. Loja: success fee recebido no mês da assinatura.</div>
+<div class="group"><h3>Formas de pagamento</h3>
+<div class="ctl"><label for="pctVista">Plano de expansão: parte paga à vista, na venda</label><span class="in"><input type="number" id="pctVista" min="0" max="100" step="any" inputmode="decimal"><span class="u">%</span></span></div>
+<div class="ctl"><label for="entregaM">Plano de expansão: meses da venda até a entrega (pagamento do restante)</label><span class="in"><input type="number" id="entregaM" min="0" max="12" step="1" inputmode="numeric"><span class="u">meses</span></span></div>
+<div class="ctl"><label for="retLag">Retainer (cobrança mensal): pago</label><span class="in"><select id="retLag"><option value="0">No próprio mês</option><option value="1">No mês seguinte</option></select></span></div>
+<div class="ctl"><label for="sucDias">Success fee: dias após a assinatura do contrato</label><span class="in"><input type="number" id="sucDias" min="0" step="1" inputmode="numeric"><span class="u">dias</span></span></div>
+<div class="pay" id="payTxt"></div>
 </div>
 
 <div class="group"><h3>Captação de leads (opcional)</h3>
@@ -108,7 +125,7 @@ th{font-weight:600;color:var(--muted)}
 
 <div>
 <div class="tiles" aria-live="polite">
-<div class="tile"><div class="k">Receita do ano</div><div class="v" id="t_rec"></div><div class="s" id="t_rec_s"></div></div>
+<div class="tile"><div class="k">Receita recebida no ano</div><div class="v" id="t_rec"></div><div class="s" id="t_rec_s"></div></div>
 <div class="tile"><div class="k">Resultado do ano</div><div class="v" id="t_res"></div><div class="s" id="t_res_s"></div></div>
 <div class="tile"><div class="k">Caixa no fim do ano</div><div class="v" id="t_cx"></div><div class="s" id="t_cx_s"></div></div>
 <div class="tile"><div class="k">Caixa mais baixo do ano</div><div class="v" id="t_min"></div><div class="s" id="t_min_s"></div></div>
@@ -117,13 +134,13 @@ th{font-weight:600;color:var(--muted)}
 <div class="panel cash">
 <h2>Caixa mês a mês</h2>
 <div id="chart" role="img" aria-label="Gráfico do caixa ao longo dos 12 meses"></div>
-<p class="note">O caixa começa no valor inicial, cai com os custos dos primeiros meses e só sobe quando as vendas entram. O ponto mais baixo é o que mostra se o dinheiro dura até as receitas chegarem.</p>
+<p class="note">O caixa começa no valor inicial, cai com os custos dos primeiros meses e só sobe quando os pagamentos entram, nos prazos das formas de pagamento. O ponto mais baixo é o que mostra se o dinheiro dura até as receitas chegarem.</p>
 </div>
 
 <div class="panel sec">
 <h2>DRE da operação, mês a mês (R$ mil)</h2>
 <div class="scroll"><table class="dre" id="dre"></table></div>
-<p class="note">DRE simplificada em regime de caixa: cada receita e despesa entra no mês em que acontece. A retirada do fundador aparece como despesa. Como a empresa é home office no primeiro ano, não há linha de aluguel, a menos que você preencha o campo de escritório.</p>
+<p class="note">DRE simplificada em regime de caixa: cada receita entra no mês em que é recebida, conforme as formas de pagamento, e cada despesa no mês em que é paga. A retirada do fundador aparece como despesa. Como a empresa é home office no primeiro ano, não há linha de aluguel, a menos que você preencha o campo de escritório.</p>
 </div>
 
 <div class="panel sec">
@@ -140,8 +157,8 @@ th{font-weight:600;color:var(--muted)}
 </div>
 
 <script>
-var KEYS=['pPlano','pRet','pLoja','share','nLeads','iLeads','pLeads','imp','retirada','contab','ferr','mkt','viag','escr','setup','caixa'];
-var COMMON={pPlano:12,pRet:9,pLoja:15,pLeads:4,imp:16,retirada:8,contab:1.5,ferr:1,mkt:1,viag:2,escr:0,setup:15,caixa:100};
+var KEYS=['pctVista','entregaM','retLag','sucDias','pPlano','pRet','pLoja','share','nLeads','iLeads','pLeads','imp','retirada','contab','ferr','mkt','viag','escr','setup','caixa'];
+var COMMON={pctVista:50,entregaM:2,retLag:0,sucDias:15,pPlano:12,pRet:9,pLoja:15,pLeads:4,imp:16,retirada:8,contab:1.5,ferr:1,mkt:1,viag:2,escr:0,setup:15,caixa:100};
 function mk(o){var r={};for(var k in COMMON)r[k]=COMMON[k];for(var j in o)r[j]=o[j];return r}
 var P={
 cons:mk({share:70,nLeads:0,iLeads:6,plans:[0,0,0,1,0,1,0,0,1,0,0,0],rets:[0,0,0,0,0,0,1,0,0,1,0,0],stores:[0,0,0,0,0,0,0,0,0,0,1,1]}),
@@ -156,20 +173,39 @@ function sign(v){return (v<0?'−':'')+fmtN.format(Math.abs(Math.round(v)))}
 function dsign(v){return (v<0?'−':'')+fmtN.format(Math.abs(Math.round(v*10)/10))}
 function sm(v){return (v<0?'−':'')+money(Math.abs(v))}
 function num(id){var v=parseFloat(document.getElementById(id).value);return isFinite(v)?Math.max(0,v):0}
+var MQ=window.matchMedia('(max-width:700px)');
+function cell(r,m){return '<td><input type="number" min="0" step="1" inputmode="numeric" data-row="'+r[0]+'" data-col="'+m+'" aria-label="'+r[1]+', mês '+(m+1)+'"></td>'}
 function buildSched(){
- var h='<thead><tr><th></th>';for(var m=1;m<=12;m++)h+='<th>'+m+'</th>';h+='<th>Total</th></tr></thead><tbody>';
- ROWS.forEach(function(r){h+='<tr><td>'+r[1]+'</td>';for(var m=0;m<12;m++)h+='<td><input type="number" min="0" step="1" inputmode="numeric" data-row="'+r[0]+'" data-col="'+m+'" aria-label="'+r[1]+', mês '+(m+1)+'"></td>';h+='<td id="tot_'+r[0]+'"><b></b></td></tr>'});
- document.getElementById('sched').innerHTML=h+'</tbody>';
+ var old={};document.querySelectorAll('#sched input').forEach(function(i){old[i.getAttribute('data-row')+'_'+i.getAttribute('data-col')]=i.value});
+ var h;
+ if(MQ.matches){
+  h='<thead><tr><th>Mês</th>';ROWS.forEach(function(r){h+='<th>'+r[1]+'</th>'});h+='</tr></thead><tbody>';
+  for(var m=0;m<12;m++){h+='<tr><td>'+(m+1)+'</td>';ROWS.forEach(function(r){h+=cell(r,m)});h+='</tr>'}
+  h+='<tr><td>Total</td>';ROWS.forEach(function(r){h+='<td id="tot_'+r[0]+'"><b></b></td>'});h+='</tr>';
+ }else{
+  h='<thead><tr><th></th>';for(var m=1;m<=12;m++)h+='<th>'+m+'</th>';h+='<th>Total</th></tr></thead><tbody>';
+  ROWS.forEach(function(r){h+='<tr><td>'+r[1]+'</td>';for(var m=0;m<12;m++)h+=cell(r,m);h+='<td id="tot_'+r[0]+'"><b></b></td></tr>'});
+ }
+ var t=document.getElementById('sched');t.classList.toggle('v',MQ.matches);t.innerHTML=h+'</tbody>';
+ document.querySelectorAll('#sched input').forEach(function(i){var x=old[i.getAttribute('data-row')+'_'+i.getAttribute('data-col')];if(x!==undefined)i.value=x});
 }
 function sched(){var s={plans:[],rets:[],stores:[]};document.querySelectorAll('#sched input').forEach(function(i){var v=parseFloat(i.value);s[i.getAttribute('data-row')][+i.getAttribute('data-col')]=isFinite(v)?Math.max(0,v):0});return s}
 function calc(){
  var o={};KEYS.forEach(function(k){o[k]=num(k)});var s=sched();
+ var Z=function(){return [0,0,0,0,0,0,0,0,0,0,0,0]},rp=Z(),rr=Z(),rs=Z(),dep={plano:0,ret:0,suc:0};
+ function put(arr,key,i,v){if(i<12)arr[i]+=v;else dep[key]+=v}
+ var pv=Math.min(100,o.pctVista)/100,ent=Math.round(o.entregaM),rl=o.retLag>0?1:0,sl=Math.ceil(o.sucDias/30),ac=0;
+ for(var j=0;j<12;j++){
+  var vp=s.plans[j]*o.pPlano;put(rp,'plano',j,vp*pv);put(rp,'plano',j+ent,vp*(1-pv));
+  ac+=s.rets[j];put(rr,'ret',j+rl,ac*o.pRet);
+  put(rs,'suc',j+sl,s.stores[j]*o.pLoja*o.share/100);
+ }
  var m=[],cash=o.caixa,act=0,min=cash,minM=0,T={plano:0,ret:0,suc:0,lead:0,rec:0,imp:0,liq:0,ret_f:0,contab:0,ferr:0,mkt:0,viag:0,escr:0,desp:0,oper:0,setup:0,res:0};
  var cashs=[o.caixa];
  for(var i=0;i<12;i++){
   act+=s.rets[i];
   var x={};
-  x.plano=s.plans[i]*o.pPlano; x.ret=act*o.pRet; x.suc=s.stores[i]*o.pLoja*o.share/100;
+  x.plano=rp[i]; x.ret=rr[i]; x.suc=rs[i];
   x.lead=(o.nLeads>0&&i+1>=o.iLeads)?o.nLeads*o.pLeads:0;
   x.rec=x.plano+x.ret+x.suc+x.lead; x.imp=x.rec*o.imp/100; x.liq=x.rec-x.imp;
   x.ret_f=o.retirada;x.contab=o.contab;x.ferr=o.ferr;x.mkt=o.mkt;x.viag=o.viag;x.escr=o.escr;
@@ -180,7 +216,7 @@ function calc(){
   for(var k in T)T[k]+=x[k]||0;
   m.push(x);
  }
- return {o:o,s:s,m:m,T:T,cash:cash,cashs:cashs,min:min,minM:minM};
+ return {o:o,s:s,m:m,T:T,dep:dep,sl:sl,cash:cash,cashs:cashs,min:min,minM:minM};
 }
 function chart(c){
  var W=640,H=250,L=48,R=16,Tp=16,B=30,pts=c.cashs,lo=Math.min(0,Math.min.apply(null,pts)),hi=Math.max.apply(null,pts);
@@ -215,7 +251,11 @@ function render(){
  var c=calc(),T=c.T;
  ROWS.forEach(function(r){document.querySelector('#tot_'+r[0]+' b').textContent=f(c.s[r[0]].reduce(function(a,b){return a+b},0))});
  document.getElementById('t_rec').textContent=money(T.rec);
- document.getElementById('t_rec_s').textContent='≈ '+money(T.rec/12)+' por mês';
+ var dp=c.dep.plano+c.dep.ret+c.dep.suc;
+ document.getElementById('t_rec_s').textContent='≈ '+money(T.rec/12)+' por mês'+(dp>0.05?' · mais '+money(dp)+' a receber depois do mês 12':'');
+ var o=c.o,pv=Math.min(100,o.pctVista),ent=Math.round(o.entregaM);
+ document.getElementById('payTxt').textContent='Como entra no caixa: plano, '+f(pv)+'% no mês da venda e '+f(100-pv)+'% '+(ent===0?'no mesmo mês':ent+(ent===1?' mês':' meses')+' depois')+
+  '; retainer, '+(o.retLag>0?'no mês seguinte ao serviço':'no próprio mês')+'; success fee, '+(c.sl===0?'no mês da assinatura':c.sl+(c.sl===1?' mês':' meses')+' depois da assinatura (assinatura considerada no fim do mês)')+'.';
  var tr=document.getElementById('t_res');tr.textContent=sm(T.res);tr.className='v '+(T.res>=0?'pos':'neg');
  var rs=document.getElementById('t_res_s');rs.textContent=T.res>=0?'Positivo depois de impostos e despesas':'Negativo: consome caixa';rs.className='s '+(T.res>=0?'pos':'neg');
  var tc=document.getElementById('t_cx');tc.textContent=sm(c.cash);tc.className='v '+(c.cash>=0?'pos':'neg');
@@ -242,8 +282,9 @@ function restore(){try{var d=JSON.parse(localStorage.getItem(SK)||'null');if(!d|
  KEYS.forEach(function(k){if(d.v[k]!==undefined)document.getElementById(k).value=d.v[k]});
  document.querySelectorAll('#sched input').forEach(function(i){var x=d.s[i.getAttribute('data-row')+'_'+i.getAttribute('data-col')];if(x!==undefined)i.value=x});
  render();return true}catch(e){return false}}
-document.getElementById('controls').addEventListener('input',function(){render();save()});
-if(!restore())setP('base');
+['input','change'].forEach(function(ev){document.querySelector('.wrap').addEventListener(ev,function(){render();save()})});
+MQ.addEventListener('change',function(){buildSched();render()});
+setP('base');restore();
 </script>
 </body>
 </html>

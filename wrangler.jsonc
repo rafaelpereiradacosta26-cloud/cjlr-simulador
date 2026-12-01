@@ -1,0 +1,7 @@
+// Configuração do Cloudflare Workers: publica o simulador (index.html) como site estático.
+// O Workers Builds usa o nome do Worker do painel no lugar do "name" abaixo.
+{
+  "name": "cjlr-simulador",
+  "compatibility_date": "2026-11-29",
+  "assets": { "directory": "." }
+}

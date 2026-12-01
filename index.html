@@ -108,7 +108,8 @@ th{font-weight:600;color:var(--muted)}
 
 <div class="group"><h3>Impostos e despesas mensais (home office)</h3>
 <div class="ctl"><label for="imp">Imposto sobre a receita</label><span class="in"><input type="number" id="imp" min="0" step="any" inputmode="decimal"><span class="u">%</span></span></div>
-<div class="ctl"><label for="retirada">Retirada do fundador</label><span class="in"><input type="number" id="retirada" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="retirada">Pró-labore por mês</label><span class="in"><input type="number" id="retirada" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="iPro">Pró-labore: mês de início</label><span class="in"><input type="number" id="iPro" min="1" max="12" step="1" inputmode="numeric"><span class="u">mês</span></span></div>
 <div class="ctl"><label for="contab">Contabilidade e jurídico</label><span class="in"><input type="number" id="contab" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
 <div class="ctl"><label for="ferr">Ferramentas e sistemas</label><span class="in"><input type="number" id="ferr" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
 <div class="ctl"><label for="mkt">Marketing e prospecção</label><span class="in"><input type="number" id="mkt" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
@@ -140,7 +141,7 @@ th{font-weight:600;color:var(--muted)}
 <div class="panel sec">
 <h2>DRE da operação, mês a mês (R$ mil)</h2>
 <div class="scroll"><table class="dre" id="dre"></table></div>
-<p class="note">DRE simplificada em regime de caixa: cada receita entra no mês em que é recebida, conforme as formas de pagamento, e cada despesa no mês em que é paga. A retirada do fundador aparece como despesa. Como a empresa é home office no primeiro ano, não há linha de aluguel, a menos que você preencha o campo de escritório.</p>
+<p class="note">DRE simplificada em regime de caixa: cada receita entra no mês em que é recebida, conforme as formas de pagamento, e cada despesa no mês em que é paga. O pró-labore aparece como despesa a partir do mês de início escolhido. Como a empresa é home office no primeiro ano, não há linha de aluguel, a menos que você preencha o campo de escritório.</p>
 </div>
 
 <div class="panel sec">
@@ -157,8 +158,8 @@ th{font-weight:600;color:var(--muted)}
 </div>
 
 <script>
-var KEYS=['pctVista','entregaM','retLag','sucDias','pPlano','pRet','pLoja','share','nLeads','iLeads','pLeads','imp','retirada','contab','ferr','mkt','viag','escr','setup','caixa'];
-var COMMON={pctVista:50,entregaM:2,retLag:0,sucDias:15,pPlano:12,pRet:9,pLoja:15,pLeads:4,imp:16,retirada:8,contab:1.5,ferr:1,mkt:1,viag:2,escr:0,setup:15,caixa:100};
+var KEYS=['pctVista','entregaM','retLag','sucDias','pPlano','pRet','pLoja','share','nLeads','iLeads','pLeads','imp','retirada','iPro','contab','ferr','mkt','viag','escr','setup','caixa'];
+var COMMON={pctVista:50,entregaM:2,retLag:0,sucDias:15,pPlano:12,pRet:9,pLoja:15,pLeads:4,imp:16,retirada:8,iPro:1,contab:1.5,ferr:1,mkt:1,viag:2,escr:0,setup:15,caixa:100};
 function mk(o){var r={};for(var k in COMMON)r[k]=COMMON[k];for(var j in o)r[j]=o[j];return r}
 var P={
 cons:mk({share:70,nLeads:0,iLeads:6,plans:[0,0,0,1,0,1,0,0,1,0,0,0],rets:[0,0,0,0,0,0,1,0,0,1,0,0],stores:[0,0,0,0,0,0,0,0,0,0,1,1]}),
@@ -208,8 +209,8 @@ function calc(){
   x.plano=rp[i]; x.ret=rr[i]; x.suc=rs[i];
   x.lead=(o.nLeads>0&&i+1>=o.iLeads)?o.nLeads*o.pLeads:0;
   x.rec=x.plano+x.ret+x.suc+x.lead; x.imp=x.rec*o.imp/100; x.liq=x.rec-x.imp;
-  x.ret_f=o.retirada;x.contab=o.contab;x.ferr=o.ferr;x.mkt=o.mkt;x.viag=o.viag;x.escr=o.escr;
-  x.desp=o.retirada+o.contab+o.ferr+o.mkt+o.viag+o.escr; x.oper=x.liq-x.desp;
+  var pro=(i+1>=Math.max(1,o.iPro))?o.retirada:0; x.ret_f=pro;x.contab=o.contab;x.ferr=o.ferr;x.mkt=o.mkt;x.viag=o.viag;x.escr=o.escr;
+  x.desp=pro+o.contab+o.ferr+o.mkt+o.viag+o.escr; x.oper=x.liq-x.desp;
   x.setup=i===0?o.setup:0; x.res=x.oper-x.setup;
   cash+=x.res; x.cash=cash; cashs.push(cash);
   if(cash<min){min=cash;minM=i+1}
@@ -241,7 +242,7 @@ function dre(c){
  function sec(l){h+='<tr class="sec"><td colspan="14">'+l+'</td></tr>'}
  sec('Receita');row('sub','Planos de expansão','plano');row('sub','Retainers','ret');row('sub','Success fee','suc');row('sub','Captação de leads','lead');row('t','Receita bruta','rec');
  row('sub','(−) Impostos','imp',true);row('t','Receita líquida','liq');
- sec('Despesas operacionais (home office)');row('sub','Retirada do fundador','ret_f',true);row('sub','Contabilidade e jurídico','contab',true);row('sub','Ferramentas e sistemas','ferr',true);row('sub','Marketing e prospecção','mkt',true);row('sub','Viagens e deslocamentos','viag',true);row('sub','Escritório ou coworking','escr',true);row('t','Total de despesas','desp',true);
+ sec('Despesas operacionais (home office)');row('sub','Pró-labore','ret_f',true);row('sub','Contabilidade e jurídico','contab',true);row('sub','Ferramentas e sistemas','ferr',true);row('sub','Marketing e prospecção','mkt',true);row('sub','Viagens e deslocamentos','viag',true);row('sub','Escritório ou coworking','escr',true);row('t','Total de despesas','desp',true);
  row('t','Resultado operacional','oper');row('sub','(−) Implantação da empresa e CRECI','setup',true);row('t','Resultado líquido do mês','res');
  h+='<tr class="t"><td>Margem líquida</td>';mm.forEach(function(x){h+='<td>'+(x.rec>0?fmtN.format(Math.round(x.res/x.rec*100))+'%':'—')+'</td>'});h+='<td class="tot">'+(T.rec>0?fmtN.format(Math.round(T.res/T.rec*100))+'%':'—')+'</td></tr>';
  sec('Caixa');h+='<tr class="t"><td>Caixa no fim do mês</td>';mm.forEach(function(x){h+='<td'+(x.cash<0?' class="neg"':'')+'>'+dsign(x.cash)+'</td>'});h+='<td class="tot'+(c.cash<0?' neg':'')+'">'+dsign(c.cash)+'</td></tr>';

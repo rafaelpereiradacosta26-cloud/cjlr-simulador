@@ -24,13 +24,19 @@ h1{font-family:var(--display);font-size:32px;line-height:1.1;margin:0 0 4px;text
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
 .panel h2{font-family:var(--display);font-size:18px;margin:0 0 14px}
-.ctl{margin-bottom:16px}
-.ctl label{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:14px;margin-bottom:6px}
-.ctl output{font-variant-numeric:tabular-nums;color:var(--accent)}
-.ctl input[type=range]{width:100%;accent-color:var(--accent)}
-.hint{font-size:12px;color:var(--muted);margin-top:2px}
-.group{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.ctl label{font-weight:600;font-size:14px;flex:1}
+.ctl .in{display:flex;align-items:center;gap:6px;flex:none}
+.ctl input[type=number]{width:92px;font:600 15px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.ctl .u{font-size:12px;color:var(--muted);min-width:44px}
+.hint{font-size:12px;color:var(--muted);margin:-4px 0 10px}
+.group{border-top:1px solid var(--line);padding-top:14px;margin-top:10px}
 .group:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.group h3{font-family:var(--display);font-size:15px;margin:0 0 10px}
+.sched{width:100%;font-size:13px}
+.sched th,.sched td{padding:4px 3px;text-align:center}
+.sched th:first-child,.sched td:first-child{text-align:left;white-space:normal;min-width:84px}
+.sched input{width:38px;font:600 13px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 2px;text-align:center}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .tile .k{font-size:13px;color:var(--muted)}
@@ -46,15 +52,22 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;whit
 th:first-child,td:first-child{text-align:left}
 th{font-weight:600;color:var(--muted)}
 .scroll{overflow-x:auto}
-.cellp{color:var(--good);font-weight:600}.celln{color:var(--bad);font-weight:600}
+.dre{font-size:13px}
+.dre th,.dre td{padding:6px 8px}
+.dre td:first-child,.dre th:first-child{position:sticky;left:0;background:var(--panel);z-index:1;min-width:210px}
+.dre tr.t td{font-weight:700}
+.dre tr.sub td:first-child{padding-left:22px;color:var(--muted)}
+.dre tr.sec td{background:var(--bg);font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.dre td.tot{font-weight:700;border-left:2px solid var(--line)}
 .note{font-size:13px;color:var(--muted);margin-top:12px;max-width:80ch}
 .sec{margin-top:24px}
+.cash svg{width:100%;height:auto;display:block}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Simulador de receita do primeiro ano</h1>
-<p class="sub">Mexa nos números e veja receita, resultado e caixa final. Todos os valores são hipóteses para testar, não dados de mercado. O cenário Base reproduz o business plan.</p>
+<h1>Simulador do primeiro ano</h1>
+<p class="sub">Digite os números, monte o calendário de vendas e veja receita, DRE e caixa mês a mês. Todos os valores são hipóteses para testar, não dados de mercado. No primeiro ano a empresa é home office, então não há custo de escritório.</p>
 
 <div class="presets" role="group" aria-label="Cenários prontos">
 <button type="button" data-p="cons" aria-pressed="false">Conservador</button>
@@ -65,32 +78,40 @@ th{font-weight:600;color:var(--muted)}
 <div class="grid">
 <div class="panel" id="controls">
 <h2>Premissas</h2>
-<div class="group">
-<div class="ctl"><label for="planos">Planos de expansão vendidos <output id="o_planos"></output></label><input type="range" id="planos" min="0" max="12" step="1"></div>
-<div class="ctl"><label for="pPlano">Preço do plano (R$ mil) <output id="o_pPlano"></output></label><input type="range" id="pPlano" min="6" max="30" step="1"></div>
+<div class="group"><h3>Preços</h3>
+<div class="ctl"><label for="pPlano">Plano de expansão (diagnóstico + plano)</label><span class="in"><input type="number" id="pPlano" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="pRet">Retainer por mês</label><span class="in"><input type="number" id="pRet" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="pLoja">Success fee por loja assinada</label><span class="in"><input type="number" id="pLoja" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="share">Parte do success fee que fica com a CJLR</label><span class="in"><input type="number" id="share" min="0" max="100" step="any" inputmode="decimal"><span class="u">%</span></span></div>
+<div class="hint">Menos de 100% enquanto um corretor parceiro divide o fee, até o CRECI sair.</div>
 </div>
-<div class="group">
-<div class="ctl"><label for="ret">Clientes em retainer <output id="o_ret"></output></label><input type="range" id="ret" min="0" max="10" step="1"></div>
-<div class="ctl"><label for="meses">Meses médios de retainer no ano <output id="o_meses"></output></label><input type="range" id="meses" min="0" max="12" step="0.25"></div>
-<div class="ctl"><label for="pRet">Retainer por mês (R$ mil) <output id="o_pRet"></output></label><input type="range" id="pRet" min="3" max="20" step="0.5"></div>
+
+<div class="group"><h3>Calendário de vendas (por mês)</h3>
+<div class="scroll"><table class="sched" id="sched"></table></div>
+<div class="hint">Plano: recebido no mês da venda. Retainer: começa no mês indicado e é cobrado até dezembro. Loja: success fee recebido no mês da assinatura.</div>
 </div>
-<div class="group">
-<div class="ctl"><label for="lojas">Lojas assinadas no ano <output id="o_lojas"></output></label><input type="range" id="lojas" min="0" max="24" step="1"></div>
-<div class="ctl"><label for="pLoja">Success fee por loja (R$ mil) <output id="o_pLoja"></output></label><input type="range" id="pLoja" min="5" max="40" step="1"></div>
-<div class="ctl"><label for="share">Parte do success fee que fica com você <output id="o_share"></output></label><input type="range" id="share" min="40" max="100" step="2.5"><div class="hint">Menos de 100% enquanto um corretor parceiro divide o fee, até o seu CRECI sair.</div></div>
+
+<div class="group"><h3>Captação de leads (opcional)</h3>
+<div class="ctl"><label for="nLeads">Marcas com captação</label><span class="in"><input type="number" id="nLeads" min="0" step="1" inputmode="numeric"><span class="u">marcas</span></span></div>
+<div class="ctl"><label for="iLeads">Mês de início</label><span class="in"><input type="number" id="iLeads" min="1" max="12" step="1" inputmode="numeric"><span class="u">mês</span></span></div>
+<div class="ctl"><label for="pLeads">Coordenação por marca, por mês</label><span class="in"><input type="number" id="pLeads" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="hint">A mídia é paga pela marca ao parceiro e não entra na receita.</div>
 </div>
-<div class="group">
-<div class="ctl"><label for="nLeads">Marcas com captação de leads (opcional) <output id="o_nLeads"></output></label><input type="range" id="nLeads" min="0" max="8" step="1"><div class="hint">Coordenação por parceria; a mídia é paga pela marca ao parceiro e não entra na sua receita.</div></div>
-<div class="ctl"><label for="mLeads">Meses médios de captação no ano <output id="o_mLeads"></output></label><input type="range" id="mLeads" min="0" max="12" step="1"></div>
-<div class="ctl"><label for="pLeads">Coordenação por mês (R$ mil) <output id="o_pLeads"></output></label><input type="range" id="pLeads" min="1" max="10" step="0.5"></div>
+
+<div class="group"><h3>Impostos e despesas mensais (home office)</h3>
+<div class="ctl"><label for="imp">Imposto sobre a receita</label><span class="in"><input type="number" id="imp" min="0" step="any" inputmode="decimal"><span class="u">%</span></span></div>
+<div class="ctl"><label for="retirada">Retirada do fundador</label><span class="in"><input type="number" id="retirada" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="contab">Contabilidade e jurídico</label><span class="in"><input type="number" id="contab" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="ferr">Ferramentas e sistemas</label><span class="in"><input type="number" id="ferr" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="mkt">Marketing e prospecção</label><span class="in"><input type="number" id="mkt" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="viag">Viagens e deslocamentos</label><span class="in"><input type="number" id="viag" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="escr">Escritório ou coworking</label><span class="in"><input type="number" id="escr" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="hint">Zero no primeiro ano: a empresa é home office.</div>
 </div>
-<div class="group">
-<div class="ctl"><label for="imp">Imposto sobre a receita <output id="o_imp"></output></label><input type="range" id="imp" min="6" max="25" step="0.5"></div>
-<div class="ctl"><label for="fixo">Custo mensal da operação (R$ mil) <output id="o_fixo"></output></label><input type="range" id="fixo" min="5" max="30" step="0.5"><div class="hint">Sua retirada, contador, ferramentas, marketing e viagens.</div></div>
-<div class="ctl"><label for="socia">Retirada mensal da sócia (R$ mil) <output id="o_socia"></output></label><input type="range" id="socia" min="0" max="15" step="0.5"></div>
-<div class="ctl"><label for="msocia">Meses com a sócia retirando <output id="o_msocia"></output></label><input type="range" id="msocia" min="0" max="12" step="1"></div>
-<div class="ctl"><label for="setup">Implantação da empresa e CRECI (R$ mil) <output id="o_setup"></output></label><input type="range" id="setup" min="0" max="40" step="1"></div>
-<div class="ctl"><label for="caixa">Caixa inicial (R$ mil) <output id="o_caixa"></output></label><input type="range" id="caixa" min="0" max="300" step="5"></div>
+
+<div class="group"><h3>Início</h3>
+<div class="ctl"><label for="setup">Implantação da empresa e CRECI (mês 1)</label><span class="in"><input type="number" id="setup" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="caixa">Caixa inicial</label><span class="in"><input type="number" id="caixa" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
 </div>
 </div>
 
@@ -99,10 +120,22 @@ th{font-weight:600;color:var(--muted)}
 <div class="tile"><div class="k">Receita do ano</div><div class="v" id="t_rec"></div><div class="s" id="t_rec_s"></div></div>
 <div class="tile"><div class="k">Resultado do ano</div><div class="v" id="t_res"></div><div class="s" id="t_res_s"></div></div>
 <div class="tile"><div class="k">Caixa no fim do ano</div><div class="v" id="t_cx"></div><div class="s" id="t_cx_s"></div></div>
-<div class="tile"><div class="k">Lojas para empatar</div><div class="v" id="t_be"></div><div class="s" id="t_be_s"></div></div>
+<div class="tile"><div class="k">Caixa mais baixo do ano</div><div class="v" id="t_min"></div><div class="s" id="t_min_s"></div></div>
 </div>
 
-<div class="panel">
+<div class="panel cash">
+<h2>Caixa mês a mês</h2>
+<div id="chart" role="img" aria-label="Gráfico do caixa ao longo dos 12 meses"></div>
+<p class="note">O caixa começa no valor inicial, cai com os custos dos primeiros meses e só sobe quando as vendas entram. O ponto mais baixo é o que mostra se o dinheiro dura até as receitas chegarem.</p>
+</div>
+
+<div class="panel sec">
+<h2>DRE da operação, mês a mês (R$ mil)</h2>
+<div class="scroll"><table class="dre" id="dre"></table></div>
+<p class="note">DRE simplificada em regime de caixa: cada receita e despesa entra no mês em que acontece. A retirada do fundador aparece como despesa. Como a empresa é home office no primeiro ano, não há linha de aluguel, a menos que você preencha o campo de escritório.</p>
+</div>
+
+<div class="panel sec">
 <h2>De onde vem a receita</h2>
 <div class="bar" id="bar" role="img" aria-label="Composição da receita"></div>
 <div class="legend" id="legend"></div>
@@ -111,74 +144,107 @@ th{font-weight:600;color:var(--muted)}
 <tbody id="tb"></tbody>
 </table></div>
 </div>
-
-<div class="panel sec">
-<h2>Caixa no fim do ano: preço por loja e número de lojas</h2>
-<div class="scroll"><table id="sens"></table></div>
-<p class="note">Cada célula usa as suas outras premissas. Valores em R$ mil; positivo e negativo aparecem também com sinal. O destaque marca a combinação atual mais próxima.</p>
-</div>
-<p class="note">Cálculo: receita = planos × preço + clientes em retainer × meses × mensalidade + lojas × fee × parte sua + marcas com captação × meses × coordenação. Resultado = receita − imposto − custo mensal × 12 − sócia × meses − implantação. Caixa final = caixa inicial + resultado. Não considera a data de cada entrada de caixa, então o caixa mínimo ao longo do ano pode ser menor que o final; confira no business plan.</p>
 </div>
 </div>
 </div>
 
 <script>
+var KEYS=['pPlano','pRet','pLoja','share','nLeads','iLeads','pLeads','imp','retirada','contab','ferr','mkt','viag','escr','setup','caixa'];
+var COMMON={pPlano:12,pRet:9,pLoja:15,pLeads:4,imp:16,retirada:8,contab:1.5,ferr:1,mkt:1,viag:2,escr:0,setup:15,caixa:100};
+function mk(o){var r={};for(var k in COMMON)r[k]=COMMON[k];for(var j in o)r[j]=o[j];return r}
 var P={
-cons:{planos:3,pPlano:12,ret:2,meses:4.5,pRet:9,lojas:3,pLoja:15,share:70,nLeads:0,mLeads:0,pLeads:4,imp:16,fixo:13.5,socia:8,msocia:4,setup:15,caixa:100},
-base:{planos:5,pPlano:12,ret:4,meses:5.75,pRet:9,lojas:8,pLoja:15,share:77.5,nLeads:0,mLeads:0,pLeads:4,imp:16,fixo:13.5,socia:8,msocia:7,setup:15,caixa:100},
-otim:{planos:8,pPlano:12,ret:6,meses:7,pRet:9,lojas:14,pLoja:15,share:90,nLeads:3,mLeads:5,pLeads:4,imp:16,fixo:13.5,socia:8,msocia:9,setup:15,caixa:100}
+cons:mk({share:70,nLeads:0,iLeads:6,plans:[0,0,0,1,0,1,0,0,1,0,0,0],rets:[0,0,0,0,0,0,1,0,0,1,0,0],stores:[0,0,0,0,0,0,0,0,0,0,1,1]}),
+base:mk({share:77.5,nLeads:0,iLeads:6,plans:[0,0,1,1,1,0,1,0,1,0,0,0],rets:[0,0,0,0,1,1,0,1,0,1,0,0],stores:[0,0,0,0,0,0,0,1,1,2,2,2]}),
+otim:mk({share:90,nLeads:3,iLeads:4,plans:[0,1,1,1,1,1,1,1,1,0,0,0],rets:[0,0,0,1,1,1,1,1,1,0,0,0],stores:[0,0,0,0,0,1,1,2,2,2,3,3]})
 };
-var ids=Object.keys(P.base);
+var ROWS=[['plans','Planos vendidos'],['rets','Novos retainers'],['stores','Lojas assinadas']];
 var fmtN=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
 function f(v){return fmtN.format(Math.round(v*10)/10)}
 function money(v){return 'R$ '+fmtN.format(Math.round(v))+' mil'}
-var fmtOut={planos:function(v){return f(v)},pPlano:money,ret:f,meses:function(v){return f(v)+' meses'},pRet:money,lojas:f,pLoja:money,share:function(v){return f(v)+'%'},nLeads:f,mLeads:function(v){return f(v)+' meses'},pLeads:money,imp:function(v){return f(v)+'%'},fixo:money,socia:money,msocia:function(v){return f(v)+' meses'},setup:money,caixa:money};
-function val(){var o={};ids.forEach(function(i){o[i]=parseFloat(document.getElementById(i).value)});return o}
-function calc(o,lojas,fee){
- lojas=lojas==null?o.lojas:lojas; fee=fee==null?o.pLoja:fee;
- var plano=o.planos*o.pPlano, ret=o.ret*o.meses*o.pRet, suc=lojas*fee*o.share/100, lead=o.nLeads*o.mLeads*o.pLeads;
- var rec=plano+ret+suc+lead, imp=rec*o.imp/100, custo=o.fixo*12+o.socia*o.msocia+o.setup;
- var res=rec-imp-custo; return {plano:plano,ret:ret,suc:suc,lead:lead,rec:rec,imp:imp,custo:custo,res:res,cx:o.caixa+res};
-}
 function sign(v){return (v<0?'−':'')+fmtN.format(Math.abs(Math.round(v)))}
-function render(){
- var o=val(); ids.forEach(function(i){document.getElementById('o_'+i).textContent=fmtOut[i](o[i])});
- var r=calc(o);
- document.getElementById('t_rec').textContent=money(r.rec);
- document.getElementById('t_rec_s').textContent='≈ '+money(r.rec/12)+' por mês';
- var tr=document.getElementById('t_res'); tr.textContent=(r.res<0?'−':'')+money(Math.abs(r.res)); tr.className='v '+(r.res>=0?'pos':'neg');
- document.getElementById('t_res_s').textContent=r.res>=0?'Positivo depois de impostos e retiradas':'Negativo: consome caixa';
- document.getElementById('t_res_s').className='s '+(r.res>=0?'pos':'neg');
- var tc=document.getElementById('t_cx'); tc.textContent=(r.cx<0?'−':'')+money(Math.abs(r.cx)); tc.className='v '+(r.cx>=0?'pos':'neg');
- document.getElementById('t_cx_s').textContent=r.cx>=0?'Sobra em relação ao caixa inicial: '+sign(r.res)+' mil':'Caixa insuficiente: faltam '+money(-r.cx);
- document.getElementById('t_cx_s').className='s '+(r.cx>=0?'pos':'neg');
- var perStore=o.pLoja*o.share/100*(1-o.imp/100), base=calc(o,0).res;
- var be=perStore>0?Math.max(0,Math.ceil(-base/perStore)):NaN;
- document.getElementById('t_be').textContent=isFinite(be)?String(be):'—';
- document.getElementById('t_be_s').textContent=isFinite(be)?(be<=o.lojas?'Você está '+(o.lojas-be)+' acima do empate':'Faltam '+(be-o.lojas)+' lojas para empatar'):'';
- document.getElementById('t_be_s').className='s '+(isFinite(be)&&be<=o.lojas?'pos':'neg');
- var parts=[['Planos de expansão',r.plano,'var(--c1)'],['Retainers',r.ret,'var(--c2)'],['Success fee',r.suc,'var(--c3)'],['Captação de leads',r.lead,'var(--c4)']];
- var bar=document.getElementById('bar'),lg=document.getElementById('legend'),tb=document.getElementById('tb');
- bar.innerHTML='';lg.innerHTML='';tb.innerHTML='';
- parts.forEach(function(p){
-  var pct=r.rec>0?p[1]/r.rec*100:0;
-  var s=document.createElement('span');s.style.width=pct+'%';s.style.background=p[2];s.title=p[0]+': '+Math.round(p[1])+' mil';bar.appendChild(s);
-  lg.insertAdjacentHTML('beforeend','<span><i style="background:'+p[2]+'"></i>'+p[0]+'</span>');
-  tb.insertAdjacentHTML('beforeend','<tr><td>'+p[0]+'</td><td>'+fmtN.format(Math.round(p[1]))+'</td><td>'+fmtN.format(Math.round(pct))+'%</td></tr>');
- });
- tb.insertAdjacentHTML('beforeend','<tr><td><b>Receita total</b></td><td><b>'+fmtN.format(Math.round(r.rec))+'</b></td><td>100%</td></tr>');
- tb.insertAdjacentHTML('beforeend','<tr><td>Imposto</td><td>−'+fmtN.format(Math.round(r.imp))+'</td><td></td></tr>');
- tb.insertAdjacentHTML('beforeend','<tr><td>Custos (operação, sócia, implantação)</td><td>−'+fmtN.format(Math.round(r.custo))+'</td><td></td></tr>');
- tb.insertAdjacentHTML('beforeend','<tr><td><b>Resultado</b></td><td><b>'+sign(r.res)+'</b></td><td></td></tr>');
- var fees=[10,15,20,25,30], ls=[3,6,8,12,16], h='<thead><tr><th>Lojas \\ fee (R$ mil)</th>';
- fees.forEach(function(x){h+='<th>'+x+'</th>'});h+='</tr></thead><tbody>';
- ls.forEach(function(n){h+='<tr><td>'+n+' lojas</td>';fees.forEach(function(x){var c=calc(o,n,x).cx;var hi=(n===closest(ls,o.lojas)&&x===closest(fees,o.pLoja));h+='<td class="'+(c>=0?'cellp':'celln')+'"'+(hi?' style="outline:2px solid var(--accent);outline-offset:-2px"':'')+'>'+(c>=0?'+':'')+sign(c)+'</td>'});h+='</tr>'});
- document.getElementById('sens').innerHTML=h+'</tbody>';
+function dsign(v){return (v<0?'−':'')+fmtN.format(Math.abs(Math.round(v*10)/10))}
+function sm(v){return (v<0?'−':'')+money(Math.abs(v))}
+function num(id){var v=parseFloat(document.getElementById(id).value);return isFinite(v)?Math.max(0,v):0}
+function buildSched(){
+ var h='<thead><tr><th></th>';for(var m=1;m<=12;m++)h+='<th>'+m+'</th>';h+='<th>Total</th></tr></thead><tbody>';
+ ROWS.forEach(function(r){h+='<tr><td>'+r[1]+'</td>';for(var m=0;m<12;m++)h+='<td><input type="number" min="0" step="1" inputmode="numeric" data-row="'+r[0]+'" data-col="'+m+'" aria-label="'+r[1]+', mês '+(m+1)+'"></td>';h+='<td id="tot_'+r[0]+'"><b></b></td></tr>'});
+ document.getElementById('sched').innerHTML=h+'</tbody>';
 }
-function closest(a,v){var b=a[0];a.forEach(function(x){if(Math.abs(x-v)<Math.abs(b-v))b=x});return b}
-function setP(k){var p=P[k];ids.forEach(function(i){document.getElementById(i).value=p[i]});
+function sched(){var s={plans:[],rets:[],stores:[]};document.querySelectorAll('#sched input').forEach(function(i){var v=parseFloat(i.value);s[i.getAttribute('data-row')][+i.getAttribute('data-col')]=isFinite(v)?Math.max(0,v):0});return s}
+function calc(){
+ var o={};KEYS.forEach(function(k){o[k]=num(k)});var s=sched();
+ var m=[],cash=o.caixa,act=0,min=cash,minM=0,T={plano:0,ret:0,suc:0,lead:0,rec:0,imp:0,liq:0,ret_f:0,contab:0,ferr:0,mkt:0,viag:0,escr:0,desp:0,oper:0,setup:0,res:0};
+ var cashs=[o.caixa];
+ for(var i=0;i<12;i++){
+  act+=s.rets[i];
+  var x={};
+  x.plano=s.plans[i]*o.pPlano; x.ret=act*o.pRet; x.suc=s.stores[i]*o.pLoja*o.share/100;
+  x.lead=(o.nLeads>0&&i+1>=o.iLeads)?o.nLeads*o.pLeads:0;
+  x.rec=x.plano+x.ret+x.suc+x.lead; x.imp=x.rec*o.imp/100; x.liq=x.rec-x.imp;
+  x.ret_f=o.retirada;x.contab=o.contab;x.ferr=o.ferr;x.mkt=o.mkt;x.viag=o.viag;x.escr=o.escr;
+  x.desp=o.retirada+o.contab+o.ferr+o.mkt+o.viag+o.escr; x.oper=x.liq-x.desp;
+  x.setup=i===0?o.setup:0; x.res=x.oper-x.setup;
+  cash+=x.res; x.cash=cash; cashs.push(cash);
+  if(cash<min){min=cash;minM=i+1}
+  for(var k in T)T[k]+=x[k]||0;
+  m.push(x);
+ }
+ return {o:o,s:s,m:m,T:T,cash:cash,cashs:cashs,min:min,minM:minM};
+}
+function chart(c){
+ var W=640,H=250,L=48,R=16,Tp=16,B=30,pts=c.cashs,lo=Math.min(0,Math.min.apply(null,pts)),hi=Math.max.apply(null,pts);
+ if(hi===lo)hi=lo+1;var pad=(hi-lo)*.08;hi+=pad;if(lo<0)lo-=pad;
+ function X(i){return L+(W-L-R)*i/12}function Y(v){return Tp+(H-Tp-B)*(1-(v-lo)/(hi-lo))}
+ var s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Arial,sans-serif" font-size="12">';
+ var step=Math.pow(10,Math.floor(Math.log10((hi-lo)/4)));var st=[1,2,5,10].map(function(q){return q*step}).filter(function(q){return (hi-lo)/q<=6})[0]||step*10;
+ for(var v=Math.ceil(lo/st)*st;v<=hi;v+=st){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" fill="var(--muted)">'+fmtN.format(Math.round(v))+'</text>'}
+ if(lo<0)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--bad)" stroke-dasharray="4 4"/>';
+ for(var i=0;i<=12;i++)s+='<text x="'+X(i)+'" y="'+(H-10)+'" text-anchor="middle" fill="var(--muted)">'+i+'</text>';
+ s+='<polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" points="'+pts.map(function(v,i){return X(i)+','+Y(v)}).join(' ')+'"/>';
+ pts.forEach(function(v,i){s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.5" fill="var(--accent)"><title>Mês '+i+': '+money(v)+'</title></circle>'});
+ var mi=c.minM, my=Y(c.min), anchor=mi>9?'end':(mi<3?'start':'middle');
+ s+='<circle cx="'+X(mi)+'" cy="'+my+'" r="7" fill="none" stroke="'+(c.min<0?'var(--bad)':'var(--ink)')+'" stroke-width="2.5"/>';
+ s+='<text x="'+X(mi)+'" y="'+(my+(my>H-B-34?-14:22))+'" text-anchor="'+anchor+'" font-weight="700" fill="'+(c.min<0?'var(--bad)':'var(--ink)')+'">'+(mi===0?'Início: ':'Mais baixo: ')+sm(c.min)+'</text>';
+ s+='<text x="'+((L+W-R)/2)+'" y="'+(H-0)+'" text-anchor="middle" fill="var(--muted)" font-size="11">mês</text></svg>';
+ document.getElementById('chart').innerHTML=s;
+}
+function dre(c){
+ var mm=c.m,T=c.T,h='<thead><tr><th>R$ mil</th>';for(var i=1;i<=12;i++)h+='<th>'+i+'</th>';h+='<th class="tot">Ano</th></tr></thead><tbody>';
+ function row(cls,label,key,neg){h+='<tr class="'+cls+'"><td>'+label+'</td>';mm.forEach(function(x){var v=x[key]||0;h+='<td'+(v<0?' class="neg"':'')+'>'+(neg&&v>0?'−':'')+(neg?fmtN.format(Math.round(Math.abs(v)*10)/10):dsign(v))+'</td>'});var tv=T[key]||0;h+='<td class="tot'+(tv<0?' neg':'')+'">'+(neg&&tv>0?'−':'')+(neg?fmtN.format(Math.round(Math.abs(tv)*10)/10):dsign(tv))+'</td></tr>'}
+ function sec(l){h+='<tr class="sec"><td colspan="14">'+l+'</td></tr>'}
+ sec('Receita');row('sub','Planos de expansão','plano');row('sub','Retainers','ret');row('sub','Success fee','suc');row('sub','Captação de leads','lead');row('t','Receita bruta','rec');
+ row('sub','(−) Impostos','imp',true);row('t','Receita líquida','liq');
+ sec('Despesas operacionais (home office)');row('sub','Retirada do fundador','ret_f',true);row('sub','Contabilidade e jurídico','contab',true);row('sub','Ferramentas e sistemas','ferr',true);row('sub','Marketing e prospecção','mkt',true);row('sub','Viagens e deslocamentos','viag',true);row('sub','Escritório ou coworking','escr',true);row('t','Total de despesas','desp',true);
+ row('t','Resultado operacional','oper');row('sub','(−) Implantação da empresa e CRECI','setup',true);row('t','Resultado líquido do mês','res');
+ h+='<tr class="t"><td>Margem líquida</td>';mm.forEach(function(x){h+='<td>'+(x.rec>0?fmtN.format(Math.round(x.res/x.rec*100))+'%':'—')+'</td>'});h+='<td class="tot">'+(T.rec>0?fmtN.format(Math.round(T.res/T.rec*100))+'%':'—')+'</td></tr>';
+ sec('Caixa');h+='<tr class="t"><td>Caixa no fim do mês</td>';mm.forEach(function(x){h+='<td'+(x.cash<0?' class="neg"':'')+'>'+dsign(x.cash)+'</td>'});h+='<td class="tot'+(c.cash<0?' neg':'')+'">'+dsign(c.cash)+'</td></tr>';
+ document.getElementById('dre').innerHTML=h+'</tbody>';
+}
+function render(){
+ var c=calc(),T=c.T;
+ ROWS.forEach(function(r){document.querySelector('#tot_'+r[0]+' b').textContent=f(c.s[r[0]].reduce(function(a,b){return a+b},0))});
+ document.getElementById('t_rec').textContent=money(T.rec);
+ document.getElementById('t_rec_s').textContent='≈ '+money(T.rec/12)+' por mês';
+ var tr=document.getElementById('t_res');tr.textContent=sm(T.res);tr.className='v '+(T.res>=0?'pos':'neg');
+ var rs=document.getElementById('t_res_s');rs.textContent=T.res>=0?'Positivo depois de impostos e despesas':'Negativo: consome caixa';rs.className='s '+(T.res>=0?'pos':'neg');
+ var tc=document.getElementById('t_cx');tc.textContent=sm(c.cash);tc.className='v '+(c.cash>=0?'pos':'neg');
+ var cs=document.getElementById('t_cx_s');cs.textContent=c.cash>=0?'Em relação ao caixa inicial: '+(T.res>=0?'+':'')+sign(T.res)+' mil':'Caixa insuficiente: faltam '+money(-c.cash);cs.className='s '+(c.cash>=0?'pos':'neg');
+ var tm=document.getElementById('t_min');tm.textContent=sm(c.min);tm.className='v '+(c.min>=0?'':'neg');
+ var ms=document.getElementById('t_min_s');ms.textContent=c.minM===0?'No início, antes das vendas':'No mês '+c.minM;ms.className='s '+(c.min>=0?'':'neg');
+ chart(c);dre(c);
+ var parts=[['Planos de expansão',T.plano,'var(--c1)'],['Retainers',T.ret,'var(--c2)'],['Success fee',T.suc,'var(--c3)'],['Captação de leads',T.lead,'var(--c4)']];
+ var bar=document.getElementById('bar'),lg=document.getElementById('legend'),tb=document.getElementById('tb');bar.innerHTML='';lg.innerHTML='';tb.innerHTML='';
+ parts.forEach(function(p){var pct=T.rec>0?p[1]/T.rec*100:0;var s=document.createElement('span');s.style.width=pct+'%';s.style.background=p[2];s.title=p[0]+': '+Math.round(p[1])+' mil';bar.appendChild(s);
+  lg.insertAdjacentHTML('beforeend','<span><i style="background:'+p[2]+'"></i>'+p[0]+'</span>');
+  tb.insertAdjacentHTML('beforeend','<tr><td>'+p[0]+'</td><td>'+fmtN.format(Math.round(p[1]))+'</td><td>'+fmtN.format(Math.round(pct))+'%</td></tr>')});
+ tb.insertAdjacentHTML('beforeend','<tr><td><b>Receita total</b></td><td><b>'+fmtN.format(Math.round(T.rec))+'</b></td><td>100%</td></tr>');
+}
+function clearP(){document.querySelectorAll('.presets button').forEach(function(b){b.setAttribute('aria-pressed','false')})}
+function setP(k){var p=P[k];KEYS.forEach(function(i){document.getElementById(i).value=p[i]});
+ document.querySelectorAll('#sched input').forEach(function(i){i.value=p[i.getAttribute('data-row')][+i.getAttribute('data-col')]});
  document.querySelectorAll('.presets button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p')===k?'true':'false')});render()}
-ids.forEach(function(i){document.getElementById(i).addEventListener('input',function(){document.querySelectorAll('.presets button').forEach(function(b){b.setAttribute('aria-pressed','false')});render()})});
+buildSched();
+document.getElementById('controls').addEventListener('input',function(){clearP();render()});
 document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){setP(b.getAttribute('data-p'))})});
 setP('base');
 </script>

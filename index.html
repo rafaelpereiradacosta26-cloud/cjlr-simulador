@@ -14,10 +14,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16p
 .wrap{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
 h1{font-family:var(--display);font-size:32px;line-height:1.1;margin:0 0 4px;text-wrap:balance}
 .sub{color:var(--muted);margin:0 0 20px;max-width:70ch}
-.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-.presets button{font:600 14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:8px;cursor:pointer}
-.presets button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.presets button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
@@ -67,12 +64,7 @@ th{font-weight:600;color:var(--muted)}
 <h1>Simulador do primeiro ano</h1>
 <p class="sub">Digite os números, monte o calendário de vendas e veja receita, DRE e caixa mês a mês. Todos os valores são hipóteses para testar, não dados de mercado. No primeiro ano a empresa é home office, então não há custo de escritório.</p>
 
-<div class="presets" role="group" aria-label="Cenários prontos">
-<button type="button" data-p="cons" aria-pressed="false">Conservador</button>
-<button type="button" data-p="base" aria-pressed="true">Base</button>
-<button type="button" data-p="otim" aria-pressed="false">Otimista</button>
-</div>
-<p class="note" style="margin:-8px 0 16px">Seus números ficam salvos automaticamente neste navegador. Para voltar ao padrão, clique em um dos cenários.</p>
+<p class="note" style="margin:0 0 16px">Seus números ficam salvos automaticamente neste navegador.</p>
 
 <div class="grid">
 <div class="panel" id="controls">
@@ -238,23 +230,19 @@ function render(){
   tb.insertAdjacentHTML('beforeend','<tr><td>'+p[0]+'</td><td>'+fmtN.format(Math.round(p[1]))+'</td><td>'+fmtN.format(Math.round(pct))+'%</td></tr>')});
  tb.insertAdjacentHTML('beforeend','<tr><td><b>Receita total</b></td><td><b>'+fmtN.format(Math.round(T.rec))+'</b></td><td>100%</td></tr>');
 }
-function clearP(){document.querySelectorAll('.presets button').forEach(function(b){b.setAttribute('aria-pressed','false')})}
 function setP(k){var p=P[k];KEYS.forEach(function(i){document.getElementById(i).value=p[i]});
  document.querySelectorAll('#sched input').forEach(function(i){i.value=p[i.getAttribute('data-row')][+i.getAttribute('data-col')]});
- document.querySelectorAll('.presets button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p')===k?'true':'false')});render()}
+ render()}
 buildSched();
 var SK='cjlr-simulador-v1';
 function save(){try{var d={v:{},s:{},p:null};KEYS.forEach(function(k){d.v[k]=document.getElementById(k).value});
  document.querySelectorAll('#sched input').forEach(function(i){d.s[i.getAttribute('data-row')+'_'+i.getAttribute('data-col')]=i.value});
- var pb=document.querySelector('.presets button[aria-pressed="true"]');d.p=pb?pb.getAttribute('data-p'):null;
  localStorage.setItem(SK,JSON.stringify(d))}catch(e){}}
 function restore(){try{var d=JSON.parse(localStorage.getItem(SK)||'null');if(!d||!d.v)return false;
  KEYS.forEach(function(k){if(d.v[k]!==undefined)document.getElementById(k).value=d.v[k]});
  document.querySelectorAll('#sched input').forEach(function(i){var x=d.s[i.getAttribute('data-row')+'_'+i.getAttribute('data-col')];if(x!==undefined)i.value=x});
- document.querySelectorAll('.presets button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p')===d.p?'true':'false')});
  render();return true}catch(e){return false}}
-document.getElementById('controls').addEventListener('input',function(){clearP();render();save()});
-document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){setP(b.getAttribute('data-p'));save()})});
+document.getElementById('controls').addEventListener('input',function(){render();save()});
 if(!restore())setP('base');
 </script>
 </body>

@@ -74,6 +74,7 @@ th{font-weight:600;color:var(--muted)}
 <button type="button" data-p="base" aria-pressed="true">Base</button>
 <button type="button" data-p="otim" aria-pressed="false">Otimista</button>
 </div>
+<p class="note" style="margin:-8px 0 16px">Seus números ficam salvos automaticamente neste navegador. Para voltar ao padrão, clique em um dos cenários.</p>
 
 <div class="grid">
 <div class="panel" id="controls">
@@ -244,9 +245,19 @@ function setP(k){var p=P[k];KEYS.forEach(function(i){document.getElementById(i).
  document.querySelectorAll('#sched input').forEach(function(i){i.value=p[i.getAttribute('data-row')][+i.getAttribute('data-col')]});
  document.querySelectorAll('.presets button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p')===k?'true':'false')});render()}
 buildSched();
-document.getElementById('controls').addEventListener('input',function(){clearP();render()});
-document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){setP(b.getAttribute('data-p'))})});
-setP('base');
+var SK='cjlr-simulador-v1';
+function save(){try{var d={v:{},s:{},p:null};KEYS.forEach(function(k){d.v[k]=document.getElementById(k).value});
+ document.querySelectorAll('#sched input').forEach(function(i){d.s[i.getAttribute('data-row')+'_'+i.getAttribute('data-col')]=i.value});
+ var pb=document.querySelector('.presets button[aria-pressed="true"]');d.p=pb?pb.getAttribute('data-p'):null;
+ localStorage.setItem(SK,JSON.stringify(d))}catch(e){}}
+function restore(){try{var d=JSON.parse(localStorage.getItem(SK)||'null');if(!d||!d.v)return false;
+ KEYS.forEach(function(k){if(d.v[k]!==undefined)document.getElementById(k).value=d.v[k]});
+ document.querySelectorAll('#sched input').forEach(function(i){var x=d.s[i.getAttribute('data-row')+'_'+i.getAttribute('data-col')];if(x!==undefined)i.value=x});
+ document.querySelectorAll('.presets button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p')===d.p?'true':'false')});
+ render();return true}catch(e){return false}}
+document.getElementById('controls').addEventListener('input',function(){clearP();render();save()});
+document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){setP(b.getAttribute('data-p'));save()})});
+if(!restore())setP('base');
 </script>
 </body>
 </html>

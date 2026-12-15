@@ -103,7 +103,7 @@ th{font-weight:600;color:var(--muted)}
 <div class="ctl"><label for="pPlano">Plano de expansão (diagnóstico + plano)</label><span class="in"><input type="number" id="pPlano" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
 <div class="ctl"><label for="pRet">Retainer por mês</label><span class="in"><input type="number" id="pRet" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
 <div class="ctl"><label for="pLoja">Success fee por loja assinada</label><span class="in"><input type="number" id="pLoja" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
-<div class="ctl"><label for="share">Parte do success fee que fica com a CJLR</label><span class="in"><input type="number" id="share" min="0" max="100" step="any" inputmode="decimal"><span class="u">%</span></span></div>
+<div class="ctl"><label for="share">Parte do success fee que fica com a CJLR (lojas, leads, pontos e pacotes)</label><span class="in"><input type="number" id="share" min="0" max="100" step="any" inputmode="decimal"><span class="u">%</span></span></div>
 <div class="hint">Menos de 100% enquanto um corretor parceiro divide o fee, até o CRECI sair.</div>
 <div class="ctl"><label for="pLeadU">Valor por lead</label><span class="in"><input type="number" id="pLeadU" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
 <div class="ctl"><label for="pPonto">Valor por ponto negociado</label><span class="in"><input type="number" id="pPonto" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
@@ -221,8 +221,7 @@ function calc(){
   var vp=s.plans[j]*o.pPlano;put(rp,'plano',j,vp*pv);put(rp,'plano',j+ent,vp*(1-pv));
   ac+=s.rets[j];put(rr,'ret',j+rl,ac*o.pRet);
   put(rs,'suc',j+sl,s.stores[j]*o.pLoja*o.share/100);
-  put(rl2,'leadU',j,s.leadsQ[j]*o.pLeadU);put(rpt,'ponto',j,s.pontos[j]*o.pPonto);
-  var vc=s.pacotes[j]*o.pPacote;put(rpc,'pac',j,vc*pv);put(rpc,'pac',j+ent,vc*(1-pv));
+  var sh=o.share/100;put(rl2,'leadU',j+sl,s.leadsQ[j]*o.pLeadU*sh);put(rpt,'ponto',j+sl,s.pontos[j]*o.pPonto*sh);put(rpc,'pac',j+sl,s.pacotes[j]*o.pPacote*sh);
  }
  var m=[],cash=o.caixa,act=0,min=cash,minM=0,T={plano:0,ret:0,suc:0,leadU:0,ponto:0,pac:0,lead:0,rec:0,imp:0,liq:0,ret_f:0,contab:0,ferr:0,mkt:0,viag:0,escr:0,desp:0,oper:0,setup:0,res:0};
  var cashs=[o.caixa];
@@ -279,7 +278,7 @@ function render(){
  document.getElementById('t_rec_s').textContent='≈ '+money(T.rec/12)+' por mês'+(dp>0.05?' · mais '+money(dp)+' a receber depois do mês 12':'');
  var o=c.o,pv=Math.min(100,o.pctVista),ent=Math.round(o.entregaM);
  document.getElementById('payTxt').textContent='Como entra no caixa: plano, '+f(pv)+'% no mês da venda e '+f(100-pv)+'% '+(ent===0?'no mesmo mês':ent+(ent===1?' mês':' meses')+' depois')+
-  '; retainer, '+(o.retLag>0?'no mês seguinte ao serviço':'no próprio mês')+'; success fee, '+(c.sl===0?'no mês da assinatura':c.sl+(c.sl===1?' mês':' meses')+' depois da assinatura (assinatura considerada no fim do mês)')+'; lead e ponto negociado, no próprio mês; pacote completo, mesma regra do plano.';
+  '; retainer, '+(o.retLag>0?'no mês seguinte ao serviço':'no próprio mês')+'; success fee, '+(c.sl===0?'no mês da assinatura':c.sl+(c.sl===1?' mês':' meses')+' depois da assinatura (assinatura considerada no fim do mês)')+'. Leads, pontos negociados e pacotes completos seguem a mesma regra do success fee, com a mesma parte da CJLR.';
  var tr=document.getElementById('t_res');tr.textContent=sm(T.res);tr.className='v '+(T.res>=0?'pos':'neg');
  var rs=document.getElementById('t_res_s');rs.textContent=T.res>=0?'Positivo depois de impostos e despesas':'Negativo: consome caixa';rs.className='s '+(T.res>=0?'pos':'neg');
  var tc=document.getElementById('t_cx');tc.textContent=sm(c.cash);tc.className='v '+(c.cash>=0?'pos':'neg');

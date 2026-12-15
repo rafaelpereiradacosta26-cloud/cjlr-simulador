@@ -1,7 +1,7 @@
 // Service worker do simulador: deixa o app abrir sem internet.
 // Páginas: busca a versão nova na rede e, sem rede, usa a última guardada.
 // Fontes e ícones: usa a cópia guardada e atualiza em segundo plano.
-var CACHE = 'cjlr-simulador-v1';
+var CACHE = 'cjlr-simulador-v2';
 var CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(function (res) {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (res) {
       var copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
       return res;

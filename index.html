@@ -322,7 +322,7 @@ setP('base');restore();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 
 // App: funciona sem internet e pode ser instalado no telefone
-if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})})}
 (function(){
  var box=document.getElementById('inst'),txt=document.getElementById('instTxt'),btn=document.getElementById('instBtn'),ev=null;
  var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;

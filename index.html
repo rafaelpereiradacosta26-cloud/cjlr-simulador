@@ -38,6 +38,10 @@ input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .group h3{font-family:var(--display);font-size:15px;margin:0 0 10px}
 .sched{width:100%;font-size:14px}
 .calp{margin-bottom:24px}
+.dreh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dreh h2{margin:0}
+.per{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.per select{font:600 14px var(--body);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 8px}
 .inst{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin:0 0 16px;font-size:14px}
 .inst[hidden]{display:none}
 .inst button{font:600 14px var(--body);color:#FFFFFF;background:var(--accent);border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
@@ -171,15 +175,15 @@ th{font-weight:600;color:var(--muted)}
 </div>
 
 <div class="panel sec" id="drep">
-<h2>DRE da operação, mês a mês (R$ mil)</h2>
+<div class="dreh"><h2>DRE da operação, mês a mês (R$ mil)</h2><label class="per" for="dreN">Prazo <select id="dreN"><option value="1">1 mês</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="4">4 meses</option><option value="5">5 meses</option><option value="6">6 meses</option><option value="7">7 meses</option><option value="8">8 meses</option><option value="9">9 meses</option><option value="10">10 meses</option><option value="11">11 meses</option><option value="12">12 meses</option></select></label></div>
 <div class="scroll"><table class="dre" id="dre"></table></div>
 <p class="note">DRE simplificada em regime de caixa: cada receita entra no mês em que é recebida, conforme as formas de pagamento, e cada despesa no mês em que é paga. O pró-labore aparece como despesa a partir do mês de início escolhido. Como a empresa é home office no primeiro ano, não há linha de aluguel, a menos que você preencha o campo de escritório.</p>
 </div>
 </div>
 
 <script>
-var KEYS=['pctVista','entregaM','retLag','sucDias','pPlano','pRet','share','pLeadU','pPonto','pPacote','nLeads','iLeads','pLeads','imp','retirada','iPro','contab','ferr','mkt','viag','escr','setup','caixa'];
-var COMMON={pctVista:50,entregaM:2,retLag:0,sucDias:15,pPlano:12,pRet:9,pLeadU:0,pPonto:0,pPacote:0,leadsQ:[0,0,0,0,0,0,0,0,0,0,0,0],pontos:[0,0,0,0,0,0,0,0,0,0,0,0],pacotes:[0,0,0,0,0,0,0,0,0,0,0,0],pLeads:4,imp:16,retirada:8,iPro:1,contab:1.5,ferr:1,mkt:1,viag:2,escr:0,setup:15,caixa:100};
+var KEYS=['pctVista','entregaM','retLag','sucDias','pPlano','pRet','share','pLeadU','pPonto','pPacote','nLeads','iLeads','pLeads','imp','retirada','iPro','contab','ferr','mkt','viag','escr','setup','caixa','dreN'];
+var COMMON={pctVista:50,entregaM:2,retLag:0,sucDias:15,pPlano:12,pRet:9,pLeadU:0,pPonto:0,pPacote:0,leadsQ:[0,0,0,0,0,0,0,0,0,0,0,0],pontos:[0,0,0,0,0,0,0,0,0,0,0,0],pacotes:[0,0,0,0,0,0,0,0,0,0,0,0],pLeads:4,imp:16,retirada:8,iPro:1,contab:1.5,ferr:1,mkt:1,viag:2,escr:0,setup:15,caixa:100,dreN:12};
 function mk(o){var r={};for(var k in COMMON)r[k]=COMMON[k];for(var j in o)r[j]=o[j];return r}
 var P={
 cons:mk({share:70,nLeads:0,iLeads:6,plans:[0,0,0,1,0,1,0,0,1,0,0,0],rets:[0,0,0,0,0,0,1,0,0,1,0,0]}),
@@ -257,15 +261,18 @@ function chart(c){
  document.getElementById('chart').innerHTML=s;
 }
 function dre(c){
- var mm=c.m,T=c.T,h='<thead><tr><th>R$ mil</th>';for(var i=1;i<=12;i++)h+='<th>'+i+'</th>';h+='<th class="tot">Ano</th></tr></thead><tbody>';
+ var N=Math.min(12,Math.max(1,Math.round(c.o.dreN)||12)),mm=c.m.slice(0,N),T={};
+ mm.forEach(function(x){for(var k in x)if(typeof x[k]==='number')T[k]=(T[k]||0)+x[k]});
+ var fim=mm[N-1].cash,tl=N===12?'Ano':'Total '+N+(N===1?' mês':' meses');
+ var h='<thead><tr><th>R$ mil</th>';for(var i=1;i<=N;i++)h+='<th>'+i+'</th>';h+='<th class="tot">'+tl+'</th></tr></thead><tbody>';
  function row(cls,label,key,neg){h+='<tr class="'+cls+'"><td>'+label+'</td>';mm.forEach(function(x){var v=x[key]||0;h+='<td'+(v<0?' class="neg"':'')+'>'+(neg&&v>0?'−':'')+(neg?fmtN.format(Math.round(Math.abs(v)*10)/10):dsign(v))+'</td>'});var tv=T[key]||0;h+='<td class="tot'+(tv<0?' neg':'')+'">'+(neg&&tv>0?'−':'')+(neg?fmtN.format(Math.round(Math.abs(tv)*10)/10):dsign(tv))+'</td></tr>'}
- function sec(l){h+='<tr class="sec"><td colspan="14">'+l+'</td></tr>'}
+ function sec(l){h+='<tr class="sec"><td colspan="'+(N+2)+'">'+l+'</td></tr>'}
  sec('Receita');row('sub','Planos de expansão','plano');row('sub','Retainers','ret');row('sub','Success fee: leads','leadU');row('sub','Success fee: pontos negociados','ponto');row('sub','Success fee: pacotes completos','pac');row('sub','Captação de leads (coordenação)','lead');row('t','Receita bruta','rec');
  row('sub','(−) Impostos','imp',true);row('t','Receita líquida','liq');
  sec('Despesas operacionais (home office)');row('sub','Pró-labore','ret_f',true);row('sub','Contabilidade e jurídico','contab',true);row('sub','Ferramentas e sistemas','ferr',true);row('sub','Marketing e prospecção','mkt',true);row('sub','Viagens e deslocamentos','viag',true);row('sub','Escritório ou coworking','escr',true);row('t','Total de despesas','desp',true);
  row('t','Resultado operacional','oper');row('sub','(−) Implantação da empresa e CRECI','setup',true);row('t','Resultado líquido do mês','res');
  h+='<tr class="t"><td>Margem líquida</td>';mm.forEach(function(x){h+='<td>'+(x.rec>0?fmtN.format(Math.round(x.res/x.rec*100))+'%':'—')+'</td>'});h+='<td class="tot">'+(T.rec>0?fmtN.format(Math.round(T.res/T.rec*100))+'%':'—')+'</td></tr>';
- sec('Caixa');h+='<tr class="t"><td>Caixa no fim do mês</td>';mm.forEach(function(x){h+='<td'+(x.cash<0?' class="neg"':'')+'>'+dsign(x.cash)+'</td>'});h+='<td class="tot'+(c.cash<0?' neg':'')+'">'+dsign(c.cash)+'</td></tr>';
+ sec('Caixa');h+='<tr class="t"><td>Caixa no fim do mês</td>';mm.forEach(function(x){h+='<td'+(x.cash<0?' class="neg"':'')+'>'+dsign(x.cash)+'</td>'});h+='<td class="tot'+(fim<0?' neg':'')+'">'+dsign(fim)+'</td></tr>';
  document.getElementById('dre').innerHTML=h+'</tbody>';
 }
 function render(){

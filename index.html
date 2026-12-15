@@ -102,12 +102,11 @@ th{font-weight:600;color:var(--muted)}
 <div class="group"><h3>Preços</h3>
 <div class="ctl"><label for="pPlano">Plano de expansão (diagnóstico + plano)</label><span class="in"><input type="number" id="pPlano" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
 <div class="ctl"><label for="pRet">Retainer por mês</label><span class="in"><input type="number" id="pRet" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
-<div class="ctl"><label for="pLoja">Success fee por loja assinada</label><span class="in"><input type="number" id="pLoja" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
-<div class="ctl"><label for="share">Parte do success fee que fica com a CJLR (lojas, leads, pontos e pacotes)</label><span class="in"><input type="number" id="share" min="0" max="100" step="any" inputmode="decimal"><span class="u">%</span></span></div>
+<div class="ctl"><label for="share">Parte do success fee que fica com a CJLR (leads, pontos e pacotes)</label><span class="in"><input type="number" id="share" min="0" max="100" step="any" inputmode="decimal"><span class="u">%</span></span></div>
 <div class="hint">Menos de 100% enquanto um corretor parceiro divide o fee, até o CRECI sair.</div>
-<div class="ctl"><label for="pLeadU">Valor por lead</label><span class="in"><input type="number" id="pLeadU" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
-<div class="ctl"><label for="pPonto">Valor por ponto negociado</label><span class="in"><input type="number" id="pPonto" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
-<div class="ctl"><label for="pPacote">Valor do pacote completo</label><span class="in"><input type="number" id="pPacote" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="pLeadU">Success fee por lead entregue</label><span class="in"><input type="number" id="pLeadU" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="pPonto">Success fee por ponto negociado</label><span class="in"><input type="number" id="pPonto" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
+<div class="ctl"><label for="pPacote">Success fee por pacote completo vendido</label><span class="in"><input type="number" id="pPacote" min="0" step="any" inputmode="decimal"><span class="u">R$ mil</span></span></div>
 <div class="hint">Valores em R$ mil (R$ 150 = 0,15). As quantidades entram no calendário de vendas.</div>
 </div>
 
@@ -179,15 +178,15 @@ th{font-weight:600;color:var(--muted)}
 </div>
 
 <script>
-var KEYS=['pctVista','entregaM','retLag','sucDias','pPlano','pRet','pLoja','share','pLeadU','pPonto','pPacote','nLeads','iLeads','pLeads','imp','retirada','iPro','contab','ferr','mkt','viag','escr','setup','caixa'];
-var COMMON={pctVista:50,entregaM:2,retLag:0,sucDias:15,pPlano:12,pRet:9,pLoja:15,pLeadU:0,pPonto:0,pPacote:0,leadsQ:[0,0,0,0,0,0,0,0,0,0,0,0],pontos:[0,0,0,0,0,0,0,0,0,0,0,0],pacotes:[0,0,0,0,0,0,0,0,0,0,0,0],pLeads:4,imp:16,retirada:8,iPro:1,contab:1.5,ferr:1,mkt:1,viag:2,escr:0,setup:15,caixa:100};
+var KEYS=['pctVista','entregaM','retLag','sucDias','pPlano','pRet','share','pLeadU','pPonto','pPacote','nLeads','iLeads','pLeads','imp','retirada','iPro','contab','ferr','mkt','viag','escr','setup','caixa'];
+var COMMON={pctVista:50,entregaM:2,retLag:0,sucDias:15,pPlano:12,pRet:9,pLeadU:0,pPonto:0,pPacote:0,leadsQ:[0,0,0,0,0,0,0,0,0,0,0,0],pontos:[0,0,0,0,0,0,0,0,0,0,0,0],pacotes:[0,0,0,0,0,0,0,0,0,0,0,0],pLeads:4,imp:16,retirada:8,iPro:1,contab:1.5,ferr:1,mkt:1,viag:2,escr:0,setup:15,caixa:100};
 function mk(o){var r={};for(var k in COMMON)r[k]=COMMON[k];for(var j in o)r[j]=o[j];return r}
 var P={
-cons:mk({share:70,nLeads:0,iLeads:6,plans:[0,0,0,1,0,1,0,0,1,0,0,0],rets:[0,0,0,0,0,0,1,0,0,1,0,0],stores:[0,0,0,0,0,0,0,0,0,0,1,1]}),
-base:mk({share:77.5,nLeads:0,iLeads:6,plans:[0,0,1,1,1,0,1,0,1,0,0,0],rets:[0,0,0,0,1,1,0,1,0,1,0,0],stores:[0,0,0,0,0,0,0,1,1,2,2,2]}),
-otim:mk({share:90,nLeads:3,iLeads:4,plans:[0,1,1,1,1,1,1,1,1,0,0,0],rets:[0,0,0,1,1,1,1,1,1,0,0,0],stores:[0,0,0,0,0,1,1,2,2,2,3,3]})
+cons:mk({share:70,nLeads:0,iLeads:6,plans:[0,0,0,1,0,1,0,0,1,0,0,0],rets:[0,0,0,0,0,0,1,0,0,1,0,0]}),
+base:mk({share:77.5,nLeads:0,iLeads:6,plans:[0,0,1,1,1,0,1,0,1,0,0,0],rets:[0,0,0,0,1,1,0,1,0,1,0,0]}),
+otim:mk({share:90,nLeads:3,iLeads:4,plans:[0,1,1,1,1,1,1,1,1,0,0,0],rets:[0,0,0,1,1,1,1,1,1,0,0,0]})
 };
-var ROWS=[['plans','Planos vendidos','Planos'],['rets','Novos retainers','Retainers'],['stores','Lojas assinadas','Lojas'],['leadsQ','Leads entregues','Leads'],['pontos','Pontos negociados','Pontos'],['pacotes','Pacotes completos vendidos','Pacotes']];
+var ROWS=[['plans','Planos vendidos','Planos'],['rets','Novos retainers','Retainers'],['leadsQ','Leads entregues','Leads'],['pontos','Pontos negociados','Pontos'],['pacotes','Pacotes completos vendidos','Pacotes']];
 var fmtN=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
 function f(v){return fmtN.format(Math.round(v*10)/10)}
 function money(v){return 'R$ '+fmtN.format(Math.round(v))+' mil'}
@@ -214,23 +213,22 @@ function buildSched(){
 function sched(){var s={};ROWS.forEach(function(r){s[r[0]]=[0,0,0,0,0,0,0,0,0,0,0,0]});document.querySelectorAll('#sched input').forEach(function(i){var v=parseFloat(i.value);s[i.getAttribute('data-row')][+i.getAttribute('data-col')]=isFinite(v)?Math.max(0,v):0});return s}
 function calc(){
  var o={};KEYS.forEach(function(k){o[k]=num(k)});var s=sched();
- var Z=function(){return [0,0,0,0,0,0,0,0,0,0,0,0]},rp=Z(),rr=Z(),rs=Z(),rl2=Z(),rpt=Z(),rpc=Z(),dep={plano:0,ret:0,suc:0,leadU:0,ponto:0,pac:0};
+ var Z=function(){return [0,0,0,0,0,0,0,0,0,0,0,0]},rp=Z(),rr=Z(),rl2=Z(),rpt=Z(),rpc=Z(),dep={plano:0,ret:0,leadU:0,ponto:0,pac:0};
  function put(arr,key,i,v){if(i<12)arr[i]+=v;else dep[key]+=v}
  var pv=Math.min(100,o.pctVista)/100,ent=Math.round(o.entregaM),rl=o.retLag>0?1:0,sl=Math.ceil(o.sucDias/30),ac=0;
  for(var j=0;j<12;j++){
   var vp=s.plans[j]*o.pPlano;put(rp,'plano',j,vp*pv);put(rp,'plano',j+ent,vp*(1-pv));
   ac+=s.rets[j];put(rr,'ret',j+rl,ac*o.pRet);
-  put(rs,'suc',j+sl,s.stores[j]*o.pLoja*o.share/100);
   var sh=o.share/100;put(rl2,'leadU',j+sl,s.leadsQ[j]*o.pLeadU*sh);put(rpt,'ponto',j+sl,s.pontos[j]*o.pPonto*sh);put(rpc,'pac',j+sl,s.pacotes[j]*o.pPacote*sh);
  }
- var m=[],cash=o.caixa,act=0,min=cash,minM=0,T={plano:0,ret:0,suc:0,leadU:0,ponto:0,pac:0,lead:0,rec:0,imp:0,liq:0,ret_f:0,contab:0,ferr:0,mkt:0,viag:0,escr:0,desp:0,oper:0,setup:0,res:0};
+ var m=[],cash=o.caixa,act=0,min=cash,minM=0,T={plano:0,ret:0,leadU:0,ponto:0,pac:0,lead:0,rec:0,imp:0,liq:0,ret_f:0,contab:0,ferr:0,mkt:0,viag:0,escr:0,desp:0,oper:0,setup:0,res:0};
  var cashs=[o.caixa];
  for(var i=0;i<12;i++){
   act+=s.rets[i];
   var x={};
-  x.plano=rp[i]; x.ret=rr[i]; x.suc=rs[i]; x.leadU=rl2[i]; x.ponto=rpt[i]; x.pac=rpc[i];
+  x.plano=rp[i]; x.ret=rr[i]; x.leadU=rl2[i]; x.ponto=rpt[i]; x.pac=rpc[i];
   x.lead=(o.nLeads>0&&i+1>=o.iLeads)?o.nLeads*o.pLeads:0;
-  x.rec=x.plano+x.ret+x.suc+x.leadU+x.ponto+x.pac+x.lead; x.imp=x.rec*o.imp/100; x.liq=x.rec-x.imp;
+  x.rec=x.plano+x.ret+x.leadU+x.ponto+x.pac+x.lead; x.imp=x.rec*o.imp/100; x.liq=x.rec-x.imp;
   var pro=(i+1>=Math.max(1,o.iPro))?o.retirada:0; x.ret_f=pro;x.contab=o.contab;x.ferr=o.ferr;x.mkt=o.mkt;x.viag=o.viag;x.escr=o.escr;
   x.desp=pro+o.contab+o.ferr+o.mkt+o.viag+o.escr; x.oper=x.liq-x.desp;
   x.setup=i===0?o.setup:0; x.res=x.oper-x.setup;
@@ -262,7 +260,7 @@ function dre(c){
  var mm=c.m,T=c.T,h='<thead><tr><th>R$ mil</th>';for(var i=1;i<=12;i++)h+='<th>'+i+'</th>';h+='<th class="tot">Ano</th></tr></thead><tbody>';
  function row(cls,label,key,neg){h+='<tr class="'+cls+'"><td>'+label+'</td>';mm.forEach(function(x){var v=x[key]||0;h+='<td'+(v<0?' class="neg"':'')+'>'+(neg&&v>0?'−':'')+(neg?fmtN.format(Math.round(Math.abs(v)*10)/10):dsign(v))+'</td>'});var tv=T[key]||0;h+='<td class="tot'+(tv<0?' neg':'')+'">'+(neg&&tv>0?'−':'')+(neg?fmtN.format(Math.round(Math.abs(tv)*10)/10):dsign(tv))+'</td></tr>'}
  function sec(l){h+='<tr class="sec"><td colspan="14">'+l+'</td></tr>'}
- sec('Receita');row('sub','Planos de expansão','plano');row('sub','Retainers','ret');row('sub','Success fee','suc');row('sub','Leads','leadU');row('sub','Pontos negociados','ponto');row('sub','Pacotes completos','pac');row('sub','Captação de leads (coordenação)','lead');row('t','Receita bruta','rec');
+ sec('Receita');row('sub','Planos de expansão','plano');row('sub','Retainers','ret');row('sub','Success fee: leads','leadU');row('sub','Success fee: pontos negociados','ponto');row('sub','Success fee: pacotes completos','pac');row('sub','Captação de leads (coordenação)','lead');row('t','Receita bruta','rec');
  row('sub','(−) Impostos','imp',true);row('t','Receita líquida','liq');
  sec('Despesas operacionais (home office)');row('sub','Pró-labore','ret_f',true);row('sub','Contabilidade e jurídico','contab',true);row('sub','Ferramentas e sistemas','ferr',true);row('sub','Marketing e prospecção','mkt',true);row('sub','Viagens e deslocamentos','viag',true);row('sub','Escritório ou coworking','escr',true);row('t','Total de despesas','desp',true);
  row('t','Resultado operacional','oper');row('sub','(−) Implantação da empresa e CRECI','setup',true);row('t','Resultado líquido do mês','res');
@@ -274,11 +272,11 @@ function render(){
  var c=calc(),T=c.T;
  ROWS.forEach(function(r){document.querySelector('#tot_'+r[0]+' b').textContent=f(c.s[r[0]].reduce(function(a,b){return a+b},0))});
  document.getElementById('t_rec').textContent=money(T.rec);
- var dp=c.dep.plano+c.dep.ret+c.dep.suc+c.dep.leadU+c.dep.ponto+c.dep.pac;
+ var dp=c.dep.plano+c.dep.ret+c.dep.leadU+c.dep.ponto+c.dep.pac;
  document.getElementById('t_rec_s').textContent='≈ '+money(T.rec/12)+' por mês'+(dp>0.05?' · mais '+money(dp)+' a receber depois do mês 12':'');
  var o=c.o,pv=Math.min(100,o.pctVista),ent=Math.round(o.entregaM);
  document.getElementById('payTxt').textContent='Como entra no caixa: plano, '+f(pv)+'% no mês da venda e '+f(100-pv)+'% '+(ent===0?'no mesmo mês':ent+(ent===1?' mês':' meses')+' depois')+
-  '; retainer, '+(o.retLag>0?'no mês seguinte ao serviço':'no próprio mês')+'; success fee, '+(c.sl===0?'no mês da assinatura':c.sl+(c.sl===1?' mês':' meses')+' depois da assinatura (assinatura considerada no fim do mês)')+'. Leads, pontos negociados e pacotes completos seguem a mesma regra do success fee, com a mesma parte da CJLR.';
+  '; retainer, '+(o.retLag>0?'no mês seguinte ao serviço':'no próprio mês')+'; success fee (leads, pontos negociados e pacotes completos), '+(c.sl===0?'no mês da assinatura':c.sl+(c.sl===1?' mês':' meses')+' depois da assinatura (assinatura considerada no fim do mês)')+'.';
  var tr=document.getElementById('t_res');tr.textContent=sm(T.res);tr.className='v '+(T.res>=0?'pos':'neg');
  var rs=document.getElementById('t_res_s');rs.textContent=T.res>=0?'Positivo depois de impostos e despesas':'Negativo: consome caixa';rs.className='s '+(T.res>=0?'pos':'neg');
  var tc=document.getElementById('t_cx');tc.textContent=sm(c.cash);tc.className='v '+(c.cash>=0?'pos':'neg');
@@ -286,7 +284,7 @@ function render(){
  var tm=document.getElementById('t_min');tm.textContent=sm(c.min);tm.className='v '+(c.min>=0?'':'neg');
  var ms=document.getElementById('t_min_s');ms.textContent=c.minM===0?'No início, antes das vendas':'No mês '+c.minM;ms.className='s '+(c.min>=0?'':'neg');
  chart(c);dre(c);
- var parts=[['Planos de expansão',T.plano,'var(--c1)'],['Retainers',T.ret,'var(--c2)'],['Success fee',T.suc,'var(--c3)'],['Leads',T.leadU,'var(--c5)'],['Pontos negociados',T.ponto,'var(--c6)'],['Pacotes completos',T.pac,'var(--c7)'],['Captação de leads (coordenação)',T.lead,'var(--c4)']];
+ var parts=[['Planos de expansão',T.plano,'var(--c1)'],['Retainers',T.ret,'var(--c2)'],['Success fee: leads',T.leadU,'var(--c3)'],['Success fee: pontos',T.ponto,'var(--c5)'],['Success fee: pacotes',T.pac,'var(--c7)'],['Captação de leads (coordenação)',T.lead,'var(--c4)']];
  var bar=document.getElementById('bar'),lg=document.getElementById('legend'),tb=document.getElementById('tb');bar.innerHTML='';lg.innerHTML='';tb.innerHTML='';
  parts.forEach(function(p){var pct=T.rec>0?p[1]/T.rec*100:0;var s=document.createElement('span');s.style.width=pct+'%';s.style.background=p[2];s.title=p[0]+': '+Math.round(p[1])+' mil';bar.appendChild(s);
   lg.insertAdjacentHTML('beforeend','<span><i style="background:'+p[2]+'"></i>'+p[0]+'</span>');

@@ -91,6 +91,7 @@ th{font-weight:600;color:var(--muted)}
 <h1>Simulador do primeiro ano</h1>
 <p class="sub">Digite os números, monte o calendário de vendas e veja receita, DRE e caixa mês a mês. Todos os valores são hipóteses para testar, não dados de mercado. No primeiro ano a empresa é home office, então não há custo de escritório.</p>
 
+<p class="note" style="margin:0 0 4px" id="ver"></p>
 <p class="note" style="margin:0 0 16px" id="saved">Seus números ficam salvos automaticamente neste aparelho e o simulador sempre abre na última simulação.</p>
 <div class="inst" id="inst" hidden><span id="instTxt"></span><span><button type="button" id="instBtn" hidden>Instalar app</button><button type="button" class="x" id="instX" aria-label="Fechar aviso">×</button></span></div>
 
@@ -337,6 +338,23 @@ setP('base');restore();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 
 // App: funciona sem internet e pode ser instalado no telefone
+// Versão do simulador: muda a cada publicação. Ao abrir ou voltar para a tela,
+// o simulador confere se há versão nova e recarrega sozinho (os números ficam salvos).
+var APP_V='2026-12-21';
+document.getElementById('ver').textContent='Versão do simulador: '+APP_V.split('-').reverse().join('/');
+function checkUpdate(){
+ if(location.protocol==='file:'||!navigator.onLine)return;
+ fetch(location.pathname+'?__v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+  var m=t.match(/var APP_V='([^']+)'/);if(!m||m[1]===APP_V)return;
+  var k='cjlr-reload-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+  save();
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){});
+  location.reload();
+ }).catch(function(){})}
+window.addEventListener('load',checkUpdate);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkUpdate();else save()});
+window.addEventListener('pageshow',function(e){if(e.persisted)checkUpdate()});
+window.addEventListener('pagehide',save);
 if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})})}
 (function(){
  var box=document.getElementById('inst'),txt=document.getElementById('instTxt'),btn=document.getElementById('instBtn'),ev=null;
